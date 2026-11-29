@@ -569,6 +569,16 @@
                         </DataGridTextColumn.CellStyle>
                     </DataGridTextColumn>
 
+                    <DataGridTextColumn Header="MODIFIED" Width="Auto"
+                                        Binding="{Binding ModifiedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}">
+                        <DataGridTextColumn.CellStyle>
+                            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                <EventSetter Event="MouseDoubleClick" Handler="FileNameCell_DoubleClick"/>
+                            </Style>
+                        </DataGridTextColumn.CellStyle>
+                    </DataGridTextColumn>
+
                     <DataGridTextColumn Header="EXT" Width="Auto"
                                         Binding="{Binding Extension}">
                         <DataGridTextColumn.CellStyle>

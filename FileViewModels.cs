@@ -61,6 +61,7 @@ namespace DriveCrawl_Win32_App
         public string Extension { get; set; } = "";
         public long FileSize { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime ModifiedAt { get; set; }
         public int Priority { get; set; }
 
         public TimeSpan? Duration { get; set; }
@@ -93,6 +94,7 @@ namespace DriveCrawl_Win32_App
             Extension = m.Extension,
             FileSize = m.FileSize,
             CreatedAt = m.CreatedAt,
+            ModifiedAt = m.ModifiedAt,
             Priority = m.Priority,
             Duration = m.Duration,
             BitrateKbps = m.BitrateKbps
