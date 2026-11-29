@@ -72,6 +72,7 @@ public sealed class SearchEngineSearchTests : IDisposable
         file.FileSize.ShouldBe(42);
         file.Priority.ShouldBe(3);
         file.CreatedAt.ShouldBe(new FileInfo(path).CreationTime);
+        file.ModifiedAt.ShouldBe(new FileInfo(path).LastWriteTime);
         file.Id.ShouldBe(0);
         file.Duration.ShouldBeNull();
         file.BitrateKbps.ShouldBeNull();

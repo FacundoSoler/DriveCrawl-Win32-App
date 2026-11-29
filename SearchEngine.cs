@@ -48,6 +48,7 @@ namespace DriveCrawl_Win32_App.Services
                             Extension = info.Extension,
                             FileSize = info.Length,
                             CreatedAt = info.CreationTime,
+                            ModifiedAt = info.LastWriteTime,
                             Priority = folder.Priority
                         };
 

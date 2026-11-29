@@ -10,6 +10,7 @@ public class FileViewModelTests
     public void FromModel_CopiesEveryModelField()
     {
         var created = new DateTime(2026, 1, 2, 3, 4, 5);
+        var modified = new DateTime(2026, 2, 3, 4, 5, 6);
         var model = new FileModel
         {
             Id = 7,
@@ -18,6 +19,7 @@ public class FileViewModelTests
             Extension = ".mp4",
             FileSize = 12_345,
             CreatedAt = created,
+            ModifiedAt = modified,
             Priority = 3,
             Duration = TimeSpan.FromSeconds(90),
             BitrateKbps = 4_500
@@ -31,6 +33,7 @@ public class FileViewModelTests
         vm.Extension.ShouldBe(".mp4");
         vm.FileSize.ShouldBe(12_345);
         vm.CreatedAt.ShouldBe(created);
+        vm.ModifiedAt.ShouldBe(modified);
         vm.Priority.ShouldBe(3);
         vm.Duration.ShouldBe(TimeSpan.FromSeconds(90));
         vm.BitrateKbps.ShouldBe(4_500);
