@@ -126,6 +126,13 @@ There are no broad interface layers or rewrites.
 - `branch.<name>.pushRemote = no_push` only stops a plain `git push`. Tools that name the remote, such as GitHub Desktop's "Publish branch", get past it. The hook blocks every path.
 - Git checks a branch out in only one folder. An agent that left the branch checked out in its worktree blocked the maintainer from testing it, and its locked session couldn't fix that from the main folder.
 
+## D-013 · Agents free every finished branch, not only `local/*`
+**Date:** 2026-11-29 · **Status:** Accepted · Extends D-012
+**Decision:**
+- Before reporting, an agent detaches its worktree (`git switch --detach`) from every branch it hands back, including pushed `feature/`, `fix/` and `docs/` branches.
+
+**Why:** D-012 only covered `local/*`. An agent left `feature/date-modified-column` checked out in its worktree, so the maintainer's switch silently failed and the app ran the old code.
+
 ## D-014 · Minimal changes; the maintainer decides on architecture
 **Date:** 2026-12-01 · **Status:** Accepted
 **Decision:**
