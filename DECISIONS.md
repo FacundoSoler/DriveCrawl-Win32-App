@@ -126,7 +126,7 @@ There are no broad interface layers or rewrites.
 - `branch.<name>.pushRemote = no_push` only stops a plain `git push`. Tools that name the remote, such as GitHub Desktop's "Publish branch", get past it. The hook blocks every path.
 - Git checks a branch out in only one folder. An agent that left the branch checked out in its worktree blocked the maintainer from testing it, and its locked session couldn't fix that from the main folder.
 
-## D-013 · Minimal changes; the maintainer decides on architecture
+## D-014 · Minimal changes; the maintainer decides on architecture
 **Date:** 2026-12-01 · **Status:** Accepted
 **Decision:**
 - Code follows SOLID, DRY and general Clean Code practice.
