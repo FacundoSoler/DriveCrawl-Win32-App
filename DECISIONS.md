@@ -132,3 +132,14 @@ There are no broad interface layers or rewrites.
 - Before reporting, an agent detaches its worktree (`git switch --detach`) from every branch it hands back, including pushed `feature/`, `fix/` and `docs/` branches.
 
 **Why:** D-012 only covered `local/*`. An agent left `feature/date-modified-column` checked out in its worktree, so the maintainer's switch silently failed and the app ran the old code.
+
+## D-014 · Minimal changes; the maintainer decides on architecture
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:**
+- Code follows SOLID, DRY and general Clean Code practice.
+- "No code is the best code": first look for a solution without code, then make the smallest change that works.
+- No over-engineering and no code for future problems, except architectural choices already known to pay off in the medium to long term.
+- Agents always consult the maintainer before an architectural change or a new pattern.
+- Every bug fix ships with tests covering the bug and its edge cases, in the same commit.
+
+**Why:** a compact, simple codebase is easier to maintain. Architecture shapes everything after it, so it stays the maintainer's call. The rules came from comparing this repo with the maintainer's epec-consumos-hub CLAUDE.md. Only the stack-independent rules were adopted. That repo's Conventional Commits and "errors always propagate" rules were not adopted.

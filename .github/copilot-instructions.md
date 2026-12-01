@@ -1,9 +1,12 @@
 # Coding Standards & Project Rules
 
 ## Project Philosophy
-- **SOLID Principles:** Strict adherence to SOLID.
+- **SOLID and DRY:** Strict adherence to SOLID and DRY, along with general Clean Code practice.
 - **Simplicity:** Prefer clear, readable code over clever one-liners.
 - **Extraction:** If a method does more than one thing or is too long, extract it.
+- **Minimal change ("no code is the best code"):** First check whether the problem can be solved without code. If not, write the smallest change that solves it.
+- **No over-engineering:** Don't code for problems we don't have yet, unless it's an architectural choice we already know will pay off in the medium to long term.
+- **Architecture:** Always ask the maintainer before an architectural change or a new pattern (DI, MVVM, interfaces, a new library). The maintainer decides.
 
 ## C# / WPF Conventions
 - **File Structure:** 

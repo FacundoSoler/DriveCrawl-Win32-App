@@ -32,9 +32,15 @@ Do not add new warnings.
 
 These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
-- **Principles:** follow SOLID strictly.
+- **Principles:** follow SOLID and DRY strictly, along with general Clean Code practice.
   - Prefer clear, readable code over clever one-liners.
   - If a method does more than one thing, or is long, extract it.
+- **Minimal change ("no code is the best code"):** first check whether the problem can be solved without code
+  (a setting, a process, an existing feature). If not, write the smallest change that solves it.
+  - Don't over-engineer, and don't code for problems we don't have yet. The exception is an architectural
+    choice we already know will pay off in the medium to long term.
+- **Architecture:** always ask the maintainer before an architectural change or a new pattern
+  (for example DI, MVVM, interfaces, a new library). The maintainer decides.
 - **Member order in every file:**
   1. Fields and properties.
   2. Constructors.
@@ -70,6 +76,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - Name tests `Member_Scenario_ExpectedResult`. Write them as Arrange / Act / Assert, with one behaviour per test.
 - Tests tagged `[Trait("Behaviour", "SuspectedBug")]` pin today's behaviour where it looks wrong.
   When you fix one of those bugs, update or invert its test in the same commit.
+- Every bug fix ships with tests in the same commit, covering the bug and its edge cases.
 - Every new public behaviour needs tests. `dotnet test` must stay green before you finish.
 
 ## Architecture: what isn't obvious from the tree
