@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Documents;
 using System.Windows.Threading;
 using DriveCrawl.Tests.TestSupport;
 using DriveCrawl_Win32_App.Data;
@@ -29,23 +28,35 @@ public class SearchLocationsWindowTests
     }
 
     [WpfFact]
-    public void Window_WithLibraryPath_ShowsThePathAndTheOpenFolderButton()
+    public void Window_WithLibrary_ShowsTheLibraryPanelWithItsLocationAndPath()
     {
-        var window = CreateWindow(@"C:\Users\Someone\AppData\Local\DriveCrawl\MediaLibrary.db");
+        var window = CreateWindow(@"C:\Users\Someone\AppData\Local\DriveCrawl\MediaLibrary.db", "In your Windows user profile");
 
-        window.LibraryPathText.Visibility.ShouldBe(Visibility.Visible);
-        window.LibraryPathText.Inlines.OfType<Run>().Last().Text.ShouldBe(@"C:\Users\Someone\AppData\Local\DriveCrawl\MediaLibrary.db");
-        window.OpenLibraryFolderButton.Visibility.ShouldBe(Visibility.Visible);
+        window.LibraryPanel.Visibility.ShouldBe(Visibility.Visible);
+        window.LibraryLocationNameRun.Text.ShouldBe("In your Windows user profile");
+        window.LibraryPathText.Text.ShouldBe(@"C:\Users\Someone\AppData\Local\DriveCrawl\MediaLibrary.db");
         window.Close();
     }
 
     [WpfFact]
-    public void Window_WithoutLibraryPath_HidesThePathAndTheOpenFolderButton()
+    public void Window_WithoutLibraryPath_HidesTheLibraryPanel()
     {
-        var window = CreateWindow(string.Empty);
+        var window = CreateWindow(string.Empty, string.Empty);
 
-        window.LibraryPathText.Visibility.ShouldBe(Visibility.Collapsed);
-        window.OpenLibraryFolderButton.Visibility.ShouldBe(Visibility.Collapsed);
+        window.LibraryPanel.Visibility.ShouldBe(Visibility.Collapsed);
+        window.Close();
+    }
+
+    [WpfFact]
+    public void ChangeLocationButton_Click_RaisesChangeLibraryLocationRequested()
+    {
+        var window = CreateWindow(@"C:\Data\MediaLibrary.db", "Next to DriveCrawl (portable)");
+        bool raised = false;
+        window.ChangeLibraryLocationRequested += (_, _) => raised = true;
+
+        window.ChangeLibraryLocationButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+        raised.ShouldBeTrue();
         window.Close();
     }
 
@@ -55,14 +66,15 @@ public class SearchLocationsWindowTests
         Should.Throw<ArgumentNullException>(() => new SearchLocationsWindow(null!));
     }
 
-    private static SearchLocationsWindow CreateWindow(string libraryPath)
+    private static SearchLocationsWindow CreateWindow(string libraryPath, string libraryLocationName)
     {
         WpfTestApplication.EnsureCreated();
         var store = Substitute.For<ISearchLocationStore>();
         store.GetAll().Returns(Array.Empty<WatchedFolders>());
         var vm = new SearchLocationsViewModel(store, Substitute.For<IUserDialogs>(), Substitute.For<IFolderPicker>(), Substitute.For<IPathProbe>())
         {
-            LibraryPath = libraryPath
+            LibraryPath = libraryPath,
+            LibraryLocationName = libraryLocationName
         };
         vm.Load();
         var window = new SearchLocationsWindow(vm);

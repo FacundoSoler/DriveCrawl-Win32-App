@@ -17,8 +17,6 @@ namespace DriveCrawl_Win32_App
         public ObservableCollection<SelectableFolder> DrivePathsList { get; set; } = new ObservableCollection<SelectableFolder>();
 
         private readonly DatabaseService _database;
-        private readonly DataLocationService _dataLocations;
-        private readonly DataLocationPrompt _locationPrompt;
         private readonly SearchLocationsPrompt _searchLocationsPrompt;
         private readonly SearchEngine _searchEngine = new();
         private readonly SearchCoordinator _searchCoordinator;
@@ -54,12 +52,9 @@ namespace DriveCrawl_Win32_App
             public bool IsSelected { get; set; } = true; // All options selected by default
         }
 
-        public MainWindow(DatabaseService database, DataLocationService dataLocations, DataLocationPrompt locationPrompt,
-            SearchLocationsPrompt searchLocationsPrompt)
+        public MainWindow(DatabaseService database, SearchLocationsPrompt searchLocationsPrompt)
         {
             _database = database ?? throw new ArgumentNullException(nameof(database));
-            _dataLocations = dataLocations ?? throw new ArgumentNullException(nameof(dataLocations));
-            _locationPrompt = locationPrompt ?? throw new ArgumentNullException(nameof(locationPrompt));
             _searchLocationsPrompt = searchLocationsPrompt ?? throw new ArgumentNullException(nameof(searchLocationsPrompt));
 
             ModernWpf.ThemeManager.SetRequestedTheme(this, ModernWpf.ElementTheme.Dark);
@@ -75,7 +70,6 @@ namespace DriveCrawl_Win32_App
             ShowHideFilters();
 
             ColSize.Binding = new Binding("FileSize") { Converter = new FileSizeConverter() };
-            LibraryButton.ToolTip = $"Library: {_dataLocations.CurrentDatabasePath}";
 
             _searchCoordinator = new SearchCoordinator(_database, _searchEngine);
             _resultsManager = new SearchResultsManager(
@@ -496,23 +490,6 @@ namespace DriveCrawl_Win32_App
             }
         }
 
-        private void LibraryButton_Click(object sender, RoutedEventArgs e)
-        {
-            LibraryButton.ContextMenu.PlacementTarget = LibraryButton;
-            LibraryButton.ContextMenu.IsOpen = true;
-        }
-
-        private void OpenLibraryFolderMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            if (_dataLocations.CurrentDatabasePath is { } path)
-                FileSystemOperations.OpenContainingFolder(path);
-        }
-
-        private void ChangeLibraryLocationMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            if (_locationPrompt.TryChangeLocation(this))
-                AppRestarter.Restart();
-        }
 
         #endregion
 

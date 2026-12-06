@@ -138,7 +138,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Location:** the user chooses where the library lives.
   - Default: `%LocalAppData%\DriveCrawl\MediaLibrary.db`, so rebuilds, `bin` wipes and other clones keep the same library.
   - Portable alternative: `<exe dir>\Database\MediaLibrary.db`. A saved location that isn't writable re-opens the dialog.
-  - The choice is saved in `%LocalAppData%\DriveCrawl\settings.json`. Change it from the status-bar **Library** button.
+  - The choice is saved in `%LocalAppData%\DriveCrawl\settings.json`. The Library panel in Search Locations shows it and changes it. The status bar shows status only.
   - All path logic lives in `DataLocationService` and `DataLocationPaths`. Never hard-code a DB path elsewhere.
 - The app refuses a database whose `user_version` is newer than its own scripts.
 - A fresh library starts with no search locations, so the Search Locations dialog opens on first launch.

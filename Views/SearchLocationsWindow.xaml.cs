@@ -9,6 +9,11 @@ namespace DriveCrawl_Win32_App.Views
     {
         private readonly SearchLocationsViewModel _viewModel;
 
+        /// <summary>
+        /// Raised by the Change location button; the opener runs the change flow, which may restart the app.
+        /// </summary>
+        public event EventHandler? ChangeLibraryLocationRequested;
+
         public SearchLocationsWindow(SearchLocationsViewModel viewModel)
         {
             ArgumentNullException.ThrowIfNull(viewModel);
@@ -25,6 +30,11 @@ namespace DriveCrawl_Win32_App.Views
         private void OpenLibraryFolderButton_Click(object sender, RoutedEventArgs e)
         {
             FileSystemOperations.OpenContainingFolder(_viewModel.LibraryPath);
+        }
+
+        private void ChangeLibraryLocationButton_Click(object sender, RoutedEventArgs e)
+        {
+            ChangeLibraryLocationRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void AddLocationButton_Click(object sender, RoutedEventArgs e)

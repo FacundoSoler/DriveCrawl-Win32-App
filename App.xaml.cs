@@ -39,8 +39,9 @@ namespace DriveCrawl_Win32_App
                 new MessageBoxUserDialogs(),
                 new OpenFolderDialogPicker(),
                 new SystemPathProbe(),
-                databasePath);
-            var mainWindow = new MainWindow(new DatabaseService(connectionString), dataLocations, locationPrompt, searchLocationsPrompt);
+                dataLocations,
+                locationPrompt);
+            var mainWindow = new MainWindow(new DatabaseService(connectionString), searchLocationsPrompt);
 
             // Startup runs with OnExplicitShutdown so closing the first-run dialog doesn't end the app; from here on the main window decides.
             MainWindow = mainWindow;

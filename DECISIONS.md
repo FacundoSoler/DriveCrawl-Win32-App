@@ -160,7 +160,8 @@ There are no broad interface layers or rewrites.
 - The first-run default is `%LocalAppData%\DriveCrawl\MediaLibrary.db`. `<exe folder>\Database\` stays available as the portable option.
 - If the saved location can't be written to, the app explains why and asks again instead of quitting.
 - Before migrating an existing library, the app copies it to `MediaLibrary.v{oldVersion}.bak` beside it.
-- The Search Locations dialog shows the library path and has an "Open library folder" button. The README explains where the library lives.
+- Library management lives in a Library panel in the Search Locations dialog: which option is in use, the full path, Open folder and Change location. The status-bar Library button is removed; the status bar shows status only (maintainer's call).
+- The README explains where the library lives.
 
 **Why:**
 - With the exe-folder default, a developer's library lived in `bin\<config>`. Deleting `bin`, switching Debug/Release or using another clone silently started an empty library.

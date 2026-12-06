@@ -34,9 +34,12 @@ DriveCrawl creates it on first launch and upgrades it automatically when a new v
 | **In your Windows user profile** (default) | `%LocalAppData%\DriveCrawl\MediaLibrary.db` | Almost always. Rebuilding, updating, moving DriveCrawl or using another copy of the source keeps the same library. |
 | Next to DriveCrawl (portable) | `<DriveCrawl folder>\Database\MediaLibrary.db` | To carry DriveCrawl and its library on a USB drive. Deleting or replacing that folder, including a build's `bin` folder, deletes the library too. |
 
-- **See where it is:** the path is shown at the top of **Search locations**, and in the **Library** button's tooltip in the status bar.
-- **Open it in File Explorer:** **Open library folder** in Search locations, or **Library → Open library folder**.
-- **Move it:** **Library → Change library location...** switches to the new place and restarts DriveCrawl.
+Everything about the library lives in the **Library** panel at the top of **Search locations**
+(the gear next to Drive Paths):
+
+- **See where it is:** the panel shows which option is in use and the full path.
+- **Open it in File Explorer:** **Open folder**.
+- **Move it:** **Change location...** switches to the new place and restarts DriveCrawl.
   It copies your library there too (checked by default), and never overwrites a library that is already there.
 - **If DriveCrawl can't write to the saved place** (for example, the portable copy now sits under Program Files),
   it says so and asks where to keep the library, offering to copy the old one across.

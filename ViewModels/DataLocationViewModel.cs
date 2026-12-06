@@ -57,7 +57,7 @@ namespace DriveCrawl_Win32_App.ViewModels
             : "Change library location";
 
         public string Subheading => _mode == DataLocationPromptMode.FirstRun
-            ? "Your library stores the folders DriveCrawl searches. You can change this later from the Library button in the status bar."
+            ? "Your library stores the folders DriveCrawl searches. You can change this later in Search locations."
             : "DriveCrawl will restart to start using the new location.";
 
         public string ConfirmText => _mode == DataLocationPromptMode.FirstRun ? "Continue" : "Change and restart";
@@ -92,10 +92,10 @@ namespace DriveCrawl_Win32_App.ViewModels
             Options = new[]
             {
                 CreateOption(service, DataLocation.UserProfile,
-                    "In your Windows user profile",
+                    TitleOf(DataLocation.UserProfile),
                     "The standard Windows place for app data (AppData\\Local). Private to your account, kept when DriveCrawl is updated or moved, and works under Program Files."),
                 CreateOption(service, DataLocation.AppFolder,
-                    "Next to DriveCrawl (portable)",
+                    TitleOf(DataLocation.AppFolder),
                     "Keeps your library in a Database folder beside DriveCrawl.exe, to carry both on a USB drive. Deleting or replacing that folder deletes the library too."),
             };
 
@@ -107,6 +107,13 @@ namespace DriveCrawl_Win32_App.ViewModels
             foreach (var option in Options)
                 option.PropertyChanged += OnOptionPropertyChanged;
         }
+
+        public static string TitleOf(DataLocation location) => location switch
+        {
+            DataLocation.UserProfile => "In your Windows user profile",
+            DataLocation.AppFolder => "Next to DriveCrawl (portable)",
+            _ => throw new ArgumentOutOfRangeException(nameof(location), location, "Unknown data location.")
+        };
 
         private DataLocationOptionViewModel CreateOption(DataLocationService service, DataLocation location, string title, string description)
         {

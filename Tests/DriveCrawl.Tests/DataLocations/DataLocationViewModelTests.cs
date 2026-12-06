@@ -67,6 +67,16 @@ public sealed class DataLocationViewModelTests : IDisposable
         new DataLocationViewModel(service, DataLocationPromptMode.FirstRun).ShowCopyOption.ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(DataLocation.UserProfile)]
+    [InlineData(DataLocation.AppFolder)]
+    public void TitleOf_MatchesTheOptionTitleShownInTheDialog(DataLocation location)
+    {
+        var vm = new DataLocationViewModel(_context.CreateService(), DataLocationPromptMode.FirstRun);
+
+        DataLocationViewModel.TitleOf(location).ShouldBe(vm.Options.Single(o => o.Location == location).Title);
+    }
+
     [Fact]
     public void FirstRun_UsesFirstRunWordingAndNoCopyOption()
     {

@@ -58,6 +58,8 @@ namespace DriveCrawl_Win32_App.ViewModels
 
         public string LibraryPath { get; init; } = string.Empty;
 
+        public string LibraryLocationName { get; init; } = string.Empty;
+
         public bool HasLibraryPath => !string.IsNullOrWhiteSpace(LibraryPath);
 
         public bool IsEmpty => !Locations.Any(l => !l.IsMarkedForRemoval);
