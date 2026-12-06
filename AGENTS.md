@@ -39,8 +39,12 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   (a setting, a process, an existing feature). If not, write the smallest change that solves it.
   - Don't over-engineer, and don't code for problems we don't have yet. The exception is an architectural
     choice we already know will pay off in the medium to long term.
-- **Architecture:** always ask the maintainer before an architectural change or a new pattern
-  (for example DI, MVVM, interfaces, a new library). The maintainer decides.
+- **Design patterns:** use well-known design patterns (Strategy, Factory, Command, Repository, ...) where they
+  remove duplication or make a SOLID violation go away. Follow the patterns the code already uses.
+- **Propose, then ask:** propose a design pattern the code doesn't use yet, or an architectural change
+  (for example DI, MVVM, interfaces, a new library), only when it solves a real problem in the code you're working on or reviewing.
+  - When it does, don't leave it out. Mention it even if it's outside the task.
+  - Never implement it on your own. Explain the problem it solves, its cost, and your recommendation. The maintainer decides.
 - **Member order in every file:**
   1. Fields and properties.
   2. Constructors.

@@ -143,3 +143,13 @@ There are no broad interface layers or rewrites.
 - Every bug fix ships with tests covering the bug and its edge cases, in the same commit.
 
 **Why:** a compact, simple codebase is easier to maintain. Architecture shapes everything after it, so it stays the maintainer's call. The rules came from comparing this repo with the maintainer's epec-consumos-hub CLAUDE.md. Only the stack-independent rules were adopted. That repo's Conventional Commits and "errors always propagate" rules were not adopted.
+
+## D-015 · Design patterns: use them, propose new ones, the maintainer decides
+**Date:** 2026-12-05 · **Status:** Accepted · Extends D-014
+**Decision:**
+- Code and reviews apply DRY, SOLID and design patterns where they fit, following the patterns already in the code.
+- An agent proposes a design pattern the code doesn't use yet, or an architectural change, only when it solves a real problem in the code at hand. When it does, the agent mentions it even if it's outside the task.
+- It is not a checklist step for every session, commit or review.
+- The agent never implements it without the maintainer's answer.
+
+**Why:** D-014 said to ask before a new pattern but not when to raise one, so an agent could stay quiet about a real opportunity. Proposing on every task would be noise, so proposals are limited to real needs. The maintainer keeps the decision.
