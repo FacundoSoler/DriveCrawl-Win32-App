@@ -55,6 +55,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Naming:** method names must explain themselves. If a name needs a comment to be understood, rename it.
   - Use a verb plus the concrete noun it acts on, with any detail that removes doubt about *what* is changed.
     `MoveResultsGridFocusToRow(row)` and `ExtendRangeToRow(...)`, not `MakeCurrentRow(row)` or `CheckFromClickedBox(file)`.
+  - Use plain, conventional verbs: Get, Set, Add, Remove, Clear, Update, Start, Move, Find. Avoid unusual ones such as `Forget` or `Make`.
   - Longer names are fine when they add clarity. Apply the same rule to parameters, fields and locals (`clickedRow`, not `file`).
 - **Comments:** explain *why*, never *what*. Do not write one-line narration comments.
   - Some existing comments are in Spanish. Write new comments in English.
