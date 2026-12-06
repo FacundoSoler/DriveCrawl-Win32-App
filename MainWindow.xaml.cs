@@ -24,7 +24,6 @@ namespace DriveCrawl_Win32_App
         private readonly SearchTimerManager _timerManager;
         private readonly ThumbnailManager _thumbnailManager;
         private readonly FileActionsManager _fileActionsManager;
-        private readonly ResultRowRangeSelector _resultRowRangeSelector = new();
 
         private CancellationTokenSource? _searchCts;
         private bool _isOperationInProgress;
@@ -332,31 +331,37 @@ namespace DriveCrawl_Win32_App
 
         #endregion
 
-        #region Select Range
+        #region Shift Selection
 
-        private void StartOrExtendSelectRangeAtClickedRow(FileViewModel clickedRow)
+        private void CheckSelectBoxOnCurrentResultRow()
         {
-            if (Keyboard.Modifiers == ModifierKeys.Shift)
-                _resultRowRangeSelector.ExtendRangeToRow(GetResultRowsInDisplayOrder(), clickedRow);
-            else
-                _resultRowRangeSelector.StartRangeAtRow(clickedRow, clickedRow.IsSelected);
+            if (ResultsGrid.SelectedItem is not FileViewModel currentRow) return;
 
-            MoveResultsGridFocusToRow(clickedRow);
+            currentRow.IsSelected = true;
+            ShowHideActionButtons();
         }
 
-        private List<FileViewModel> GetResultRowsInDisplayOrder() => ResultsGrid.Items.OfType<FileViewModel>().ToList();
+        private void MoveToAdjacentResultRowAndToggleItsSelectBox(bool moveDown)
+        {
+            var rowsInDisplayOrder = ResultsGrid.Items.OfType<FileViewModel>().ToList();
+            var adjacentRow = ResultRowSelectBoxToggler.ToggleSelectBoxOnAdjacentRow(rowsInDisplayOrder, ResultsGrid.SelectedIndex, moveDown);
+            if (adjacentRow is null) return;
 
-        // Keeping the grid's current cell and focus on the new row lets plain arrow keys carry on from there.
+            MoveResultsGridFocusToRow(adjacentRow);
+            ShowHideActionButtons();
+        }
+
+        // Moving the current cell and focus too lets plain arrow keys carry on from the new row.
         private void MoveResultsGridFocusToRow(FileViewModel row)
         {
             ResultsGrid.SelectedItem = row;
             ResultsGrid.ScrollIntoView(row);
             ResultsGrid.CurrentCell = new DataGridCellInfo(row, ResultsGrid.Columns[0]);
 
-            if (ResultsGrid.ItemContainerGenerator.ContainerFromItem(row) is DataGridRow container
-                && ResultsGrid.Columns[0].GetCellContent(container)?.Parent is DataGridCell cell)
+            if (ResultsGrid.ItemContainerGenerator.ContainerFromItem(row) is DataGridRow rowContainer
+                && ResultsGrid.Columns[0].GetCellContent(rowContainer)?.Parent is DataGridCell firstCell)
             {
-                cell.Focus();
+                firstCell.Focus();
             }
         }
 
@@ -462,15 +467,15 @@ namespace DriveCrawl_Win32_App
 
         private void ResultsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key is not (Key.Up or Key.Down) || Keyboard.Modifiers != ModifierKeys.Shift) return;
-
-            var rangeEndRow = _resultRowRangeSelector.ExtendRangeOneRowFromCurrentRow(
-                GetResultRowsInDisplayOrder(), ResultsGrid.SelectedItem as FileViewModel, moveDown: e.Key == Key.Down);
-            if (rangeEndRow is not null)
-                MoveResultsGridFocusToRow(rangeEndRow);
-
-            ShowHideActionButtons();
-            e.Handled = true;
+            if (e.Key is Key.LeftShift or Key.RightShift && !e.IsRepeat)
+            {
+                CheckSelectBoxOnCurrentResultRow();
+            }
+            else if (e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.Shift)
+            {
+                MoveToAdjacentResultRowAndToggleItsSelectBox(moveDown: e.Key == Key.Down);
+                e.Handled = true;
+            }
         }
 
         #endregion
@@ -479,16 +484,11 @@ namespace DriveCrawl_Win32_App
 
         private void SelectFileCheckBox_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is CheckBox { DataContext: FileViewModel clickedRow })
-                StartOrExtendSelectRangeAtClickedRow(clickedRow);
-
             ShowHideActionButtons();
         }
 
         private void ChkSelectAll_Click(object sender, RoutedEventArgs e)
         {
-            _resultRowRangeSelector.ClearRange();
-
             if (sender is CheckBox chkSelectAll && chkSelectAll.IsChecked.HasValue)
             {
                 bool isChecked = chkSelectAll.IsChecked.Value;
