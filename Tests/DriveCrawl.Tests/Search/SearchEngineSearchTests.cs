@@ -61,7 +61,11 @@ public sealed class SearchEngineSearchTests : IDisposable
     [Fact]
     public void MapsFileInfoAndFolderPriorityOntoTheModel()
     {
-        string path = _temp.CreateFile("clip.mp4", 42);
+        string path = _temp.CreateFile(@"a\b\clip.mp4", 1234);
+        var created = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Local);
+        var modified = new DateTime(2021, 6, 7, 8, 9, 10, DateTimeKind.Local);
+        File.SetCreationTime(path, created);
+        File.SetLastWriteTime(path, modified);
 
         var file = _engine.Search(new() { TestData.Folder(_temp.Path, priority: 3) }, "clip", cancellationToken: TestContext.Current.CancellationToken)
             .ShouldHaveSingleItem();
@@ -69,10 +73,10 @@ public sealed class SearchEngineSearchTests : IDisposable
         file.FileName.ShouldBe("clip.mp4");
         file.FullPath.ShouldBe(path);
         file.Extension.ShouldBe(".mp4");
-        file.FileSize.ShouldBe(42);
+        file.FileSize.ShouldBe(1234);
         file.Priority.ShouldBe(3);
-        file.CreatedAt.ShouldBe(new FileInfo(path).CreationTime);
-        file.ModifiedAt.ShouldBe(new FileInfo(path).LastWriteTime);
+        file.CreatedAt.ShouldBe(created);
+        file.ModifiedAt.ShouldBe(modified);
         file.Id.ShouldBe(0);
         file.Duration.ShouldBeNull();
         file.BitrateKbps.ShouldBeNull();

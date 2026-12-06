@@ -29,14 +29,13 @@ namespace DriveCrawl_Win32_App.Services
 
                 try
                 {
-                    // EnumerateFiles es ideal para no saturar la RAM
-                    var files = Directory.EnumerateFiles(folder.Path, $"*{query}*", SearchOption.AllDirectories);
+                    // Size and dates come from the directory listing, avoiding a second disk hit per file.
+                    // NTFS updates that listing lazily, so they can lag for files in use: don't treat them as authoritative.
+                    var files = new DirectoryInfo(folder.Path).EnumerateFiles($"*{query}*", SearchOption.AllDirectories);
 
-                    foreach (var filePath in files)
+                    foreach (var info in files)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-
-                        var info = new FileInfo(filePath);
 
                         if (!MatchesFileTypeFilter(info.Extension, fileTypeFilter))
                             continue;
