@@ -153,3 +153,16 @@ There are no broad interface layers or rewrites.
 - The agent never implements it without the maintainer's answer.
 
 **Why:** D-014 said to ask before a new pattern but not when to raise one, so an agent could stay quiet about a real opportunity. Proposing on every task would be noise, so proposals are limited to real needs. The maintainer keeps the decision.
+
+## D-016 · The library defaults to the user profile, with a backup before every migration
+**Date:** 2026-12-05 · **Status:** Accepted · Supersedes D-006's default
+**Decision:**
+- The first-run default is `%LocalAppData%\DriveCrawl\MediaLibrary.db`. `<exe folder>\Database\` stays available as the portable option.
+- If the saved location can't be written to, the app explains why and asks again instead of quitting.
+- Before migrating an existing library, the app copies it to `MediaLibrary.v{oldVersion}.bak` beside it.
+- The Search Locations dialog shows the library path and has an "Open library folder" button. The README explains where the library lives.
+
+**Why:**
+- With the exe-folder default, a developer's library lived in `bin\<config>`. Deleting `bin`, switching Debug/Release or using another clone silently started an empty library.
+- D-006 avoided the profile because a hidden AppData folder is obscure. The path in the dialog, the open-folder button and the README now make it visible.
+- A failed or lossy migration could not be undone, and older builds refuse an upgraded file.

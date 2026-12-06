@@ -127,9 +127,28 @@
     </Window.Resources>
 
     <StackPanel Margin="22,20,22,18">
-        <TextBlock Text="Search locations" Foreground="#E8ECF4" FontSize="18" FontWeight="SemiBold"/>
-        <TextBlock Foreground="#7A8499" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,14"
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Search locations" Foreground="#E8ECF4" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button x:Name="OpenLibraryFolderButton" Grid.Column="1" Style="{StaticResource DialogButtonStyle}" Padding="12,5"
+                    ToolTip="Show the library file in File Explorer"
+                    Visibility="{Binding HasLibraryPath, Converter={StaticResource BoolToVisibility}}"
+                    Click="OpenLibraryFolderButton_Click">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xED25;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <TextBlock Text="Open library folder" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+        <TextBlock Foreground="#7A8499" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,6"
                    Text="The folders and drives DriveCrawl searches. In duplicate results, the copy under the higher priority number is kept. Removing a location never touches the files on disk."/>
+        <TextBlock x:Name="LibraryPathText" FontSize="12" Margin="0,0,0,14" TextTrimming="CharacterEllipsis" ToolTip="{Binding LibraryPath}"
+                   Visibility="{Binding HasLibraryPath, Converter={StaticResource BoolToVisibility}}">
+            <Run Text="Saved in " Foreground="#7A8499"/><Run Text="{Binding LibraryPath, Mode=OneWay}" Foreground="#AEB6C6" FontFamily="Consolas"/>
+        </TextBlock>
 
         <!-- Empty state -->
         <Border Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}"

@@ -20,6 +20,34 @@ public class SearchLocationsViewModelTests
         _store.GetAll().Returns(Array.Empty<WatchedFolders>());
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void HasLibraryPath_BlankPath_IsFalse(string libraryPath)
+    {
+        var vm = new SearchLocationsViewModel(_store, _dialogs, _picker, _probe) { LibraryPath = libraryPath };
+
+        vm.HasLibraryPath.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void LibraryPath_DefaultsToEmpty_AndHasLibraryPathIsFalse()
+    {
+        var vm = new SearchLocationsViewModel(_store, _dialogs, _picker, _probe);
+
+        vm.LibraryPath.ShouldBeEmpty();
+        vm.HasLibraryPath.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void LibraryPath_Given_IsKeptAndHasLibraryPathIsTrue()
+    {
+        var vm = new SearchLocationsViewModel(_store, _dialogs, _picker, _probe) { LibraryPath = @"C:\Data\MediaLibrary.db" };
+
+        vm.LibraryPath.ShouldBe(@"C:\Data\MediaLibrary.db");
+        vm.HasLibraryPath.ShouldBeTrue();
+    }
+
     [Fact]
     public void Constructor_NullDependencies_Throw()
     {

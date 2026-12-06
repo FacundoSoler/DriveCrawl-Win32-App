@@ -56,6 +56,10 @@ namespace DriveCrawl_Win32_App.ViewModels
 
         public IReadOnlyList<PriorityOptionViewModel> PriorityOptions { get; }
 
+        public string LibraryPath { get; init; } = string.Empty;
+
+        public bool HasLibraryPath => !string.IsNullOrWhiteSpace(LibraryPath);
+
         public bool IsEmpty => !Locations.Any(l => !l.IsMarkedForRemoval);
 
         public bool HasLocations => Locations.Count > 0;

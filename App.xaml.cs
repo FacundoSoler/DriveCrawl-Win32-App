@@ -12,7 +12,7 @@ namespace DriveCrawl_Win32_App
             base.OnStartup(e);
 
             var dataLocations = DataLocationService.ForCurrentUser();
-            var locationPrompt = new DataLocationPrompt(dataLocations);
+            var locationPrompt = new DataLocationPrompt(dataLocations, new MessageBoxUserDialogs());
 
             var location = dataLocations.TryResolveWithoutAsking() ?? locationPrompt.AskOnFirstRun();
             if (location is null)
@@ -38,7 +38,8 @@ namespace DriveCrawl_Win32_App
                 new SearchLocationRepository(connectionString),
                 new MessageBoxUserDialogs(),
                 new OpenFolderDialogPicker(),
-                new SystemPathProbe());
+                new SystemPathProbe(),
+                databasePath);
             var mainWindow = new MainWindow(new DatabaseService(connectionString), dataLocations, locationPrompt, searchLocationsPrompt);
 
             // Startup runs with OnExplicitShutdown so closing the first-run dialog doesn't end the app; from here on the main window decides.

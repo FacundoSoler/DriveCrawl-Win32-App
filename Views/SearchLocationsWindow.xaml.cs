@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using DriveCrawl_Win32_App.Services;
 using DriveCrawl_Win32_App.ViewModels;
 
 namespace DriveCrawl_Win32_App.Views
@@ -20,6 +21,11 @@ namespace DriveCrawl_Win32_App.Views
 
         private static SearchLocationItemViewModel ItemOf(object sender) =>
             (SearchLocationItemViewModel)((FrameworkElement)sender).DataContext;
+
+        private void OpenLibraryFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            FileSystemOperations.OpenContainingFolder(_viewModel.LibraryPath);
+        }
 
         private void AddLocationButton_Click(object sender, RoutedEventArgs e)
         {

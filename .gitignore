@@ -399,7 +399,13 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
-/Database/MediaLibrary.db
+
+# DriveCrawl library and its backups: they hold the user's local folder paths
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+MediaLibrary*.bak
 
 # Claude Code personal notes
 CLAUDE.local.md

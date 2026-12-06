@@ -91,16 +91,16 @@ namespace DriveCrawl_Win32_App.ViewModels
 
             Options = new[]
             {
-                CreateOption(service, DataLocation.AppFolder,
-                    "Next to DriveCrawl (portable)",
-                    "Keeps your library in a Database folder beside DriveCrawl.exe. Easy to find, back up, or carry on a USB drive."),
                 CreateOption(service, DataLocation.UserProfile,
                     "In your Windows user profile",
-                    "The standard Windows place for app data (AppData\\Local). Private to your account, and works even when DriveCrawl is installed under Program Files."),
+                    "The standard Windows place for app data (AppData\\Local). Private to your account, kept when DriveCrawl is updated or moved, and works under Program Files."),
+                CreateOption(service, DataLocation.AppFolder,
+                    "Next to DriveCrawl (portable)",
+                    "Keeps your library in a Database folder beside DriveCrawl.exe, to carry both on a USB drive. Deleting or replacing that folder deletes the library too."),
             };
 
-            ShowCopyOption = mode == DataLocationPromptMode.Change &&
-                             _currentLocation is { } current && service.HasLibraryAt(current);
+            var copySource = mode == DataLocationPromptMode.Change ? _currentLocation : service.UnwritableLocation;
+            ShowCopyOption = copySource is { } source && service.HasLibraryAt(source);
 
             SelectInitialOption();
 
@@ -126,7 +126,7 @@ namespace DriveCrawl_Win32_App.ViewModels
             if (_mode == DataLocationPromptMode.Change)
                 return location == _currentLocation ? "Current" : string.Empty;
 
-            return location == DataLocation.AppFolder ? "Default" : string.Empty;
+            return location == DataLocation.UserProfile ? "Default" : string.Empty;
         }
 
         private void SelectInitialOption()
