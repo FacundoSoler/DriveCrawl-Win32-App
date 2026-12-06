@@ -107,6 +107,15 @@ namespace DriveCrawl_Win32_App
         public List<FileViewModel> GetSelectedResults() =>
             _resultsCollection.Where(f => f.IsSelected).ToList();
 
+        public string GetSelectedResultsSummary()
+        {
+            var selectedResults = GetSelectedResults();
+            if (selectedResults.Count == 0) return string.Empty;
+
+            string itemWord = selectedResults.Count == 1 ? "item" : "items";
+            return $"{selectedResults.Count} {itemWord} selected ({FormatTotalSize(CalculateTotalSize(selectedResults))})";
+        }
+
         private long CalculateTotalSize(List<FileViewModel> items) =>
             items.Sum(f => f.FileSize);
 
