@@ -24,6 +24,7 @@ namespace DriveCrawl_Win32_App
         private readonly SearchTimerManager _timerManager;
         private readonly ThumbnailManager _thumbnailManager;
         private readonly FileActionsManager _fileActionsManager;
+        private readonly CheckedRangeSelector _checkedRange = new();
 
         private CancellationTokenSource? _searchCts;
         private bool _isOperationInProgress;
@@ -331,6 +332,36 @@ namespace DriveCrawl_Win32_App
 
         #endregion
 
+        #region Range Checking
+
+        private void CheckFromClickedBox(FileViewModel file)
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Shift)
+                _checkedRange.ExtendTo(VisibleResultRows(), file);
+            else
+                _checkedRange.StartAt(file, file.IsSelected);
+
+            MakeCurrentRow(file);
+        }
+
+        private List<FileViewModel> VisibleResultRows() => ResultsGrid.Items.OfType<FileViewModel>().ToList();
+
+        // Keeping the grid's current cell and focus on the new row lets plain arrow keys carry on from there.
+        private void MakeCurrentRow(FileViewModel row)
+        {
+            ResultsGrid.SelectedItem = row;
+            ResultsGrid.ScrollIntoView(row);
+            ResultsGrid.CurrentCell = new DataGridCellInfo(row, ResultsGrid.Columns[0]);
+
+            if (ResultsGrid.ItemContainerGenerator.ContainerFromItem(row) is DataGridRow container
+                && ResultsGrid.Columns[0].GetCellContent(container)?.Parent is DataGridCell cell)
+            {
+                cell.Focus();
+            }
+        }
+
+        #endregion
+
         #region Event Handlers - Search bar
 
         private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
@@ -429,17 +460,35 @@ namespace DriveCrawl_Win32_App
                 FileSystemOperations.OpenContainingFolder(file.FullPath);
         }
 
+        private void ResultsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key is not (Key.Up or Key.Down) || Keyboard.Modifiers != ModifierKeys.Shift) return;
+
+            var target = _checkedRange.ExtendOneRow(
+                VisibleResultRows(), ResultsGrid.SelectedItem as FileViewModel, downwards: e.Key == Key.Down);
+            if (target is not null)
+                MakeCurrentRow(target);
+
+            ShowHideActionButtons();
+            e.Handled = true;
+        }
+
         #endregion
 
         #region Event Handlers - File Management
 
         private void SelectFileCheckBox_Click(object sender, RoutedEventArgs e)
         {
+            if (sender is CheckBox { DataContext: FileViewModel file })
+                CheckFromClickedBox(file);
+
             ShowHideActionButtons();
         }
 
         private void ChkSelectAll_Click(object sender, RoutedEventArgs e)
         {
+            _checkedRange.Clear();
+
             if (sender is CheckBox chkSelectAll && chkSelectAll.IsChecked.HasValue)
             {
                 bool isChecked = chkSelectAll.IsChecked.Value;
