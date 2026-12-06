@@ -21,9 +21,14 @@ Use this file only for Claude Code–specific workflow.
 - Git: work in a worktree, branch off the latest `main`, push, then open the PR with `gh pr create`.
   Never merge. End the report with a table of open PRs and the suggested merge order.
 - Branches created in a worktree also appear in the maintainer's local repo and stay there after the worktree
-  is removed. At the start of each task, run `git fetch --prune`, then delete the local branches you created.
-  Only delete a branch whose upstream is `[gone]` and which `git merge-base --is-ancestor <branch> origin/main` confirms is merged.
-  Never delete the branch the maintainer has checked out, or a branch you didn't create.
+  is removed. The maintainer merges PRs by hand, so before starting each new PR, clean up everything already merged (D-018):
+  1. Run `git fetch --prune`.
+  2. Delete every merged local branch: an upstream that is `[gone]`, or a leftover `worktree-*` branch with no upstream.
+     Confirm each with `git merge-base --is-ancestor <branch> origin/main` first.
+  3. Delete any merged remote branch GitHub didn't remove, with `git push origin --delete <branch>`.
+  4. Remove finished worktrees under `.claude/worktrees/` that are detached, clean and not locked.
+  - Never delete `main`, a `local/*` branch, an unmerged branch, or a branch checked out in any worktree.
+  - List what you deleted in the report.
 - Hand back **every** branch you finish, pushed or local-only (D-012, D-013), so the maintainer can test it from their
   normal folder:
   1. Commit (and push, unless it's `local/*`), then run `git switch --detach` in the worktree.

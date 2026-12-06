@@ -182,3 +182,9 @@ There are no broad interface layers or rewrites.
 
 **Alternatives considered:** using a folder's Date Modified as a skip signal was rejected. In-place edits don't change it, subfolder changes don't propagate to parents, and the walk is already cheap. On FAT drives a DST change can force a one-time re-read; no tolerance logic was added for that.
 Once size and Date Modified come from the directory listing (PR #15), NTFS updates them lazily for files still open for writing, so a video being written can show its previous cached duration until the writer closes it. Accepted: it never affects which results appear.
+
+## D-018 · Clean up merged branches before every new PR
+**Date:** 2026-12-06 · **Status:** Accepted
+**Decision:** Before starting each new PR, the agent deletes every local and remote branch already merged into `main`, plus leftover agent worktrees, not only the branches it created itself. `main`, `local/*`, unmerged branches and branches checked out in a worktree are never deleted.
+
+**Why:** The maintainer merges PRs by hand, and merged branches, `worktree-*` branches and detached worktrees kept piling up in the local repo and GitHub Desktop.
