@@ -29,8 +29,8 @@ namespace DriveCrawl_Win32_App.Services
 
                 try
                 {
-                    // DirectoryInfo.EnumerateFiles fills size and dates from the directory listing itself,
-                    // so we avoid a second disk hit per file (about 30x faster on large drives).
+                    // Size and dates come from the directory listing, avoiding a second disk hit per file.
+                    // NTFS updates that listing lazily, so they can lag for files in use: don't treat them as authoritative.
                     var files = new DirectoryInfo(folder.Path).EnumerateFiles($"*{query}*", SearchOption.AllDirectories);
 
                     foreach (var info in files)
