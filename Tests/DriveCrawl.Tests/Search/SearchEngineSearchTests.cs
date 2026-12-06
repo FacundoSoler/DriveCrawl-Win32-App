@@ -78,6 +78,25 @@ public sealed class SearchEngineSearchTests : IDisposable
         file.BitrateKbps.ShouldBeNull();
     }
 
+    [Fact]
+    public void MapsFileInfo_ForAFileInANestedSubfolder_FromTheEnumeration()
+    {
+        string path = _temp.CreateFile(@"a\b\deep.mkv", 1234);
+        var created = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Local);
+        var modified = new DateTime(2021, 6, 7, 8, 9, 10, DateTimeKind.Local);
+        File.SetCreationTime(path, created);
+        File.SetLastWriteTime(path, modified);
+
+        var file = Search("deep").ShouldHaveSingleItem();
+
+        file.FileName.ShouldBe("deep.mkv");
+        file.FullPath.ShouldBe(path);
+        file.Extension.ShouldBe(".mkv");
+        file.FileSize.ShouldBe(1234);
+        file.CreatedAt.ShouldBe(created);
+        file.ModifiedAt.ShouldBe(modified);
+    }
+
     [Theory]
     [InlineData(FileTypeFilter.AllFiles, new[] { "a.mp4", "b.jpg", "c.txt" })]
     [InlineData(FileTypeFilter.Videos, new[] { "a.mp4" })]
