@@ -21,8 +21,10 @@ Use this file only for Claude Code–specific workflow.
 - Design workflow (D-019):
   - Before coding, restate the maintainer's spec in one or two lines and build only that. Ask before adding behaviour.
   - Before the PR, re-read the diff once for lines the spec doesn't need: wrapper classes, copied lists, regions, extra UI.
-  - When the maintainer doubts a design, run independent read-only reviewers with distinct focuses
-    (framework behaviour, minimal code, user scenarios). Report each one, then a combined summary with a recommendation.
+  - When the maintainer doubts a design, *propose* independent read-only reviewers with distinct focuses
+    (framework behaviour, minimal code, user scenarios). Run them only after they approve. Report each one, then a combined summary.
+- Never start anything that costs the maintainer extra tokens without their approval first: subagents, reviewers,
+  extra review passes, long benchmarks. Propose it in one line with why it's worth it, then wait. An explicit request counts as approval.
 - Never modify the user's real library (`MediaLibrary.db` in either location) or `settings.json`.
   To inspect the library, copy it to a temp directory first. Never stage or commit any `.db` file.
 - Git: work in a worktree, branch off the latest `main`, push, then open the PR with `gh pr create`.
