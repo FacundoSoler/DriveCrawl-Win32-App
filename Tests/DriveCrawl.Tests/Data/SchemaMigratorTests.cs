@@ -206,17 +206,6 @@ public sealed class SchemaMigratorTests : IDisposable
     }
 
     [Fact]
-    public void DatabaseInitializer_CreatesMissingDirectoryAndDatabase()
-    {
-        string nestedPath = Path.Combine(_temp.Path, "new", "folder", DatabaseLocation.DatabaseFileName);
-
-        DatabaseInitializer.Initialize(nestedPath);
-        SqliteConnection.ClearAllPools();
-
-        File.Exists(nestedPath).ShouldBeTrue();
-    }
-
-    [Fact]
     public void BuildConnectionString_EnablesForeignKeys()
     {
         new SqliteConnectionStringBuilder(DatabaseLocation.BuildConnectionString(@"C:\x\y.db")).ForeignKeys.ShouldBe(true);

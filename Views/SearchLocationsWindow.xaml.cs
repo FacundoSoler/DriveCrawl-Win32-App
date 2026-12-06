@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using DriveCrawl_Win32_App.Services;
 using DriveCrawl_Win32_App.ViewModels;
 
 namespace DriveCrawl_Win32_App.Views
@@ -7,6 +8,11 @@ namespace DriveCrawl_Win32_App.Views
     public partial class SearchLocationsWindow : Window
     {
         private readonly SearchLocationsViewModel _viewModel;
+
+        /// <summary>
+        /// Raised by the Change location button; the opener runs the change flow, which may restart the app.
+        /// </summary>
+        public event EventHandler? ChangeLibraryLocationRequested;
 
         public SearchLocationsWindow(SearchLocationsViewModel viewModel)
         {
@@ -20,6 +26,16 @@ namespace DriveCrawl_Win32_App.Views
 
         private static SearchLocationItemViewModel ItemOf(object sender) =>
             (SearchLocationItemViewModel)((FrameworkElement)sender).DataContext;
+
+        private void OpenLibraryFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            FileSystemOperations.OpenContainingFolder(_viewModel.LibraryPath);
+        }
+
+        private void ChangeLibraryLocationButton_Click(object sender, RoutedEventArgs e)
+        {
+            ChangeLibraryLocationRequested?.Invoke(this, EventArgs.Empty);
+        }
 
         private void AddLocationButton_Click(object sender, RoutedEventArgs e)
         {

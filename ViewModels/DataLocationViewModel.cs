@@ -57,7 +57,7 @@ namespace DriveCrawl_Win32_App.ViewModels
             : "Change library location";
 
         public string Subheading => _mode == DataLocationPromptMode.FirstRun
-            ? "Your library stores the folders DriveCrawl searches. You can change this later from the Library button in the status bar."
+            ? "Your library stores the folders DriveCrawl searches. You can change this later in Search locations."
             : "DriveCrawl will restart to start using the new location.";
 
         public string ConfirmText => _mode == DataLocationPromptMode.FirstRun ? "Continue" : "Change and restart";
@@ -91,22 +91,29 @@ namespace DriveCrawl_Win32_App.ViewModels
 
             Options = new[]
             {
-                CreateOption(service, DataLocation.AppFolder,
-                    "Next to DriveCrawl (portable)",
-                    "Keeps your library in a Database folder beside DriveCrawl.exe. Easy to find, back up, or carry on a USB drive."),
                 CreateOption(service, DataLocation.UserProfile,
-                    "In your Windows user profile",
-                    "The standard Windows place for app data (AppData\\Local). Private to your account, and works even when DriveCrawl is installed under Program Files."),
+                    TitleOf(DataLocation.UserProfile),
+                    "The standard Windows place for app data (AppData\\Local). Private to your account, kept when DriveCrawl is updated or moved, and works under Program Files."),
+                CreateOption(service, DataLocation.AppFolder,
+                    TitleOf(DataLocation.AppFolder),
+                    "Keeps your library in a Database folder beside DriveCrawl.exe, to carry both on a USB drive. Deleting or replacing that folder deletes the library too."),
             };
 
-            ShowCopyOption = mode == DataLocationPromptMode.Change &&
-                             _currentLocation is { } current && service.HasLibraryAt(current);
+            var copySource = mode == DataLocationPromptMode.Change ? _currentLocation : service.UnwritableLocation;
+            ShowCopyOption = copySource is { } source && service.HasLibraryAt(source);
 
             SelectInitialOption();
 
             foreach (var option in Options)
                 option.PropertyChanged += OnOptionPropertyChanged;
         }
+
+        public static string TitleOf(DataLocation location) => location switch
+        {
+            DataLocation.UserProfile => "In your Windows user profile",
+            DataLocation.AppFolder => "Next to DriveCrawl (portable)",
+            _ => throw new ArgumentOutOfRangeException(nameof(location), location, "Unknown data location.")
+        };
 
         private DataLocationOptionViewModel CreateOption(DataLocationService service, DataLocation location, string title, string description)
         {
@@ -126,7 +133,7 @@ namespace DriveCrawl_Win32_App.ViewModels
             if (_mode == DataLocationPromptMode.Change)
                 return location == _currentLocation ? "Current" : string.Empty;
 
-            return location == DataLocation.AppFolder ? "Default" : string.Empty;
+            return location == DataLocation.UserProfile ? "Default" : string.Empty;
         }
 
         private void SelectInitialOption()

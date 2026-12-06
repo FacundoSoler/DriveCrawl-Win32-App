@@ -11,26 +11,70 @@ public sealed class DataLocationViewModelTests : IDisposable
     public void Dispose() => _context.Dispose();
 
     [Fact]
-    public void FirstRun_OffersBothLocations_WithTheirFullPaths()
+    public void FirstRun_OffersUserProfileFirst_ThenAppFolder_WithTheirFullPaths()
     {
         var vm = new DataLocationViewModel(_context.CreateService(), DataLocationPromptMode.FirstRun);
 
         vm.Options.Select(o => (o.Location, o.DatabasePath)).ShouldBe(new[]
         {
-            (DataLocation.AppFolder, _context.Paths.GetDatabasePath(DataLocation.AppFolder)),
             (DataLocation.UserProfile, _context.Paths.GetDatabasePath(DataLocation.UserProfile)),
+            (DataLocation.AppFolder, _context.Paths.GetDatabasePath(DataLocation.AppFolder)),
         });
     }
 
     [Fact]
-    public void FirstRun_PreselectsTheAppFolder_MarkedAsDefault()
+    public void FirstRun_PreselectsTheUserProfile_MarkedAsDefault()
     {
         var vm = new DataLocationViewModel(_context.CreateService(), DataLocationPromptMode.FirstRun);
 
-        vm.SelectedLocation.ShouldBe(DataLocation.AppFolder);
-        vm.Options[0].Badge.ShouldBe("Default");
-        vm.Options[1].HasBadge.ShouldBeFalse();
+        vm.SelectedLocation.ShouldBe(DataLocation.UserProfile);
+        vm.Options.Single(o => o.Location == DataLocation.UserProfile).Badge.ShouldBe("Default");
+        vm.Options.Single(o => o.Location == DataLocation.AppFolder).HasBadge.ShouldBeFalse();
         vm.CanConfirm.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void FirstRun_ReadOnlyUserProfile_IsDisabled_AndAppFolderIsPreselectedWithoutBadge()
+    {
+        _context.ReadOnlyLocations.Add(DataLocation.UserProfile);
+
+        var vm = new DataLocationViewModel(_context.CreateService(), DataLocationPromptMode.FirstRun);
+
+        vm.Options.Single(o => o.Location == DataLocation.UserProfile).IsAvailable.ShouldBeFalse();
+        vm.SelectedLocation.ShouldBe(DataLocation.AppFolder);
+        vm.Options.Single(o => o.Location == DataLocation.AppFolder).HasBadge.ShouldBeFalse();
+        vm.CanConfirm.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void FirstRun_AfterAnUnwritableLibrary_OffersToCopyIt()
+    {
+        _context.CreateLibraryAt(DataLocation.AppFolder);
+        var service = _context.CreateServiceWithUnwritableSavedLocation(DataLocation.AppFolder);
+
+        var vm = new DataLocationViewModel(service, DataLocationPromptMode.FirstRun);
+
+        vm.ShowCopyOption.ShouldBeTrue();
+        vm.CopyCurrentLibrary.ShouldBeTrue();
+        vm.SelectedLocation.ShouldBe(DataLocation.UserProfile);
+    }
+
+    [Fact]
+    public void FirstRun_UnwritableLocationWithoutLibrary_HasNoCopyOption()
+    {
+        var service = _context.CreateServiceWithUnwritableSavedLocation(DataLocation.AppFolder);
+
+        new DataLocationViewModel(service, DataLocationPromptMode.FirstRun).ShowCopyOption.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(DataLocation.UserProfile)]
+    [InlineData(DataLocation.AppFolder)]
+    public void TitleOf_MatchesTheOptionTitleShownInTheDialog(DataLocation location)
+    {
+        var vm = new DataLocationViewModel(_context.CreateService(), DataLocationPromptMode.FirstRun);
+
+        DataLocationViewModel.TitleOf(location).ShouldBe(vm.Options.Single(o => o.Location == location).Title);
     }
 
     [Fact]
@@ -77,10 +121,10 @@ public sealed class DataLocationViewModelTests : IDisposable
         var raised = new List<string?>();
         vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
 
-        vm.Options[0].IsSelected = false;
-        vm.Options[1].IsSelected = true;
+        vm.Options.Single(o => o.Location == DataLocation.UserProfile).IsSelected = false;
+        vm.Options.Single(o => o.Location == DataLocation.AppFolder).IsSelected = true;
 
-        vm.SelectedLocation.ShouldBe(DataLocation.UserProfile);
+        vm.SelectedLocation.ShouldBe(DataLocation.AppFolder);
         raised.ShouldContain(nameof(DataLocationViewModel.CanConfirm));
         raised.ShouldContain(nameof(DataLocationViewModel.SelectedLocation));
     }

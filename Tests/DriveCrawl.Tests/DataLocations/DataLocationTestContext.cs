@@ -27,6 +27,18 @@ public sealed class DataLocationTestContext : IDisposable
 
     public DataLocationService CreateService() => new(Paths, SettingsStore, CanWriteTo);
 
+    /// <summary>
+    /// A service whose saved location turned out to be read-only at startup, so the user must pick again.
+    /// </summary>
+    public DataLocationService CreateServiceWithUnwritableSavedLocation(DataLocation saved)
+    {
+        SettingsStore.Save(new AppSettings(saved));
+        ReadOnlyLocations.Add(saved);
+        var service = CreateService();
+        service.TryResolveWithoutAsking();
+        return service;
+    }
+
     public string CreateLibraryAt(DataLocation location, string content = "library")
     {
         string path = Paths.GetDatabasePath(location);

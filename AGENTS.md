@@ -126,19 +126,21 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Schema as code:** versioned scripts in `Data/Migrations/NNNN_description.sql` are embedded in the assembly.
   - At startup, `App.OnStartup` calls `DatabaseInitializer`, which runs `SchemaMigrator`.
   - The migrator applies every script above `PRAGMA user_version`, one transaction each, then stamps the new version.
+  - Before migrating an existing library, `DatabaseInitializer` copies it to `MediaLibrary.v{oldVersion}.bak` beside it.
 - **To change the schema:** add the next `NNNN_*.sql`. Never edit a script that has already shipped.
   - Versions must be sequential starting at 1.
   - SQLite can't alter constraints in place, so a column or constraint change needs a table rebuild script.
+  - Before the first rebuild: foreign keys are on and `PRAGMA foreign_keys=OFF` is ignored inside a transaction,
+    so dropping `Files` or `Tags` would cascade-delete `FileTags`. Make the migrator foreign-key safe first.
   - Scripts contain schema only. No seed or personal data.
 - **Foreign keys:** `DatabaseLocation.BuildConnectionString` turns them on for every connection.
   Build connection strings through it so the `ON DELETE CASCADE` rules keep working.
 - **Location:** the user chooses where the library lives.
-  - Default: `<exe dir>\Database\MediaLibrary.db`.
-  - Alternative: `%LocalAppData%\DriveCrawl\MediaLibrary.db`.
-  - The choice is saved in `%LocalAppData%\DriveCrawl\settings.json`. Change it from the status-bar **Library** button.
+  - Default: `%LocalAppData%\DriveCrawl\MediaLibrary.db`, so rebuilds, `bin` wipes and other clones keep the same library.
+  - Portable alternative: `<exe dir>\Database\MediaLibrary.db`. A saved location that isn't writable re-opens the dialog.
+  - The choice is saved in `%LocalAppData%\DriveCrawl\settings.json`. The Library panel in Search Locations shows it and changes it. The status bar shows status only.
   - All path logic lives in `DataLocationService` and `DataLocationPaths`. Never hard-code a DB path elsewhere.
 - The app refuses a database whose `user_version` is newer than its own scripts.
-- Search does not use `Files`, `Tags` or `FileTags` yet.
 - A fresh library starts with no search locations, so the Search Locations dialog opens on first launch.
 
 ## Gotchas

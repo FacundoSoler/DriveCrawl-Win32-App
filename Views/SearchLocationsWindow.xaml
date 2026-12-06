@@ -128,8 +128,36 @@
 
     <StackPanel Margin="22,20,22,18">
         <TextBlock Text="Search locations" Foreground="#E8ECF4" FontSize="18" FontWeight="SemiBold"/>
-        <TextBlock Foreground="#7A8499" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,14"
+        <TextBlock Foreground="#7A8499" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,12"
                    Text="The folders and drives DriveCrawl searches. In duplicate results, the copy under the higher priority number is kept. Removing a location never touches the files on disk."/>
+
+        <!-- Library: where these locations are saved -->
+        <Border x:Name="LibraryPanel" Background="#121A2B" BorderBrush="#2E4A7A" BorderThickness="1" CornerRadius="5"
+                Padding="14,10" Margin="0,0,0,14"
+                Visibility="{Binding HasLibraryPath, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#4A9EFF"
+                           VerticalAlignment="Top" Margin="0,2,12,0"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="13" Foreground="#E8ECF4">
+                        <Run Text="Library" FontWeight="SemiBold"/><Run Text="  ·  " Foreground="#7A8499"/><Run x:Name="LibraryLocationNameRun" Text="{Binding LibraryLocationName, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock x:Name="LibraryPathText" Text="{Binding LibraryPath}" Foreground="#C9D1E0" FontFamily="Consolas" FontSize="12.5"
+                               TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button x:Name="OpenLibraryFolderButton" Content="Open folder" Style="{StaticResource DialogButtonStyle}" Padding="12,5"
+                            Margin="0,0,8,0" ToolTip="Show the library file in File Explorer" Click="OpenLibraryFolderButton_Click"/>
+                    <Button x:Name="ChangeLibraryLocationButton" Content="Change location..." Style="{StaticResource DialogButtonStyle}" Padding="12,5"
+                            ToolTip="Move the library to another place. DriveCrawl restarts afterwards." Click="ChangeLibraryLocationButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
 
         <!-- Empty state -->
         <Border Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}"
