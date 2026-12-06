@@ -20,6 +20,10 @@ namespace DriveCrawl_Win32_App.Models
         {
             foreach (var folder in folders)
             {
+                // A blank path (a legacy or hand-edited row) would make GetRelativePath throw.
+                if (string.IsNullOrWhiteSpace(folder.Path))
+                    continue;
+
                 string relativePath = Path.GetRelativePath(folder.Path, fullPath);
                 if (IsBelowRoot(relativePath))
                     return new VideoFileKey(folder.Id, relativePath);

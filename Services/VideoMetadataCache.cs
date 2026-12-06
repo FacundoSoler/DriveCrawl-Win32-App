@@ -1,12 +1,14 @@
 using Dapper;
 using DriveCrawl_Win32_App.Models;
 using Microsoft.Data.Sqlite;
+using System.Diagnostics;
 
 namespace DriveCrawl_Win32_App.Services
 {
     /// <summary>
     /// Remembers the video metadata TagLib read, so later searches can skip files whose size and
     /// Date Modified haven't changed. It never decides which files exist: the live walk does.
+    /// A database error never breaks a search: loading returns nothing, so every video is read with TagLib.
     /// </summary>
     public class VideoMetadataCache
     {
@@ -14,7 +16,8 @@ namespace DriveCrawl_Win32_App.Services
             SELECT f.WatchedFolderId, f.RelativePath, f.FileSize, f.ModifiedUtcTicks, v.DurationTicks, v.Width, v.Height
             FROM Files f
             JOIN VideoMetadata v ON v.FileId = f.Id
-            WHERE f.WatchedFolderId IN @WatchedFolderIds;
+            WHERE f.WatchedFolderId IN @WatchedFolderIds
+            ORDER BY f.Id;
             """;
 
         // Updating RelativePath too keeps the stored spelling in step with a rename that only changed case.
@@ -49,18 +52,15 @@ namespace DriveCrawl_Win32_App.Services
 
         public Dictionary<VideoFileKey, CachedVideo> Load(IEnumerable<int> watchedFolderIds)
         {
-            using var connection = new SqliteConnection(_connectionString);
-            var rows = connection.Query<CachedVideoRow>(LoadSql, new { WatchedFolderIds = watchedFolderIds.ToArray() });
-
-            var cache = new Dictionary<VideoFileKey, CachedVideo>();
-            foreach (var row in rows)
+            try
             {
-                var video = row.ToCachedVideo();
-                // Last one wins: NOCASE folds only ASCII, so two rows can differ only in non-ASCII case.
-                cache[video.Key] = video;
+                return LoadFromDatabase(watchedFolderIds);
             }
-
-            return cache;
+            catch (SqliteException ex)
+            {
+                Debug.WriteLine($"Video metadata cache could not be read: {ex.Message}");
+                return new Dictionary<VideoFileKey, CachedVideo>();
+            }
         }
 
         public void Save(IReadOnlyCollection<CachedVideo> videos)
@@ -68,6 +68,34 @@ namespace DriveCrawl_Win32_App.Services
             if (videos.Count == 0)
                 return;
 
+            try
+            {
+                SaveToDatabase(videos);
+            }
+            catch (SqliteException ex)
+            {
+                Debug.WriteLine($"Video metadata cache could not be saved: {ex.Message}");
+            }
+        }
+
+        private Dictionary<VideoFileKey, CachedVideo> LoadFromDatabase(IEnumerable<int> watchedFolderIds)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            var rows = connection.Query<CachedVideoRow>(LoadSql, new { WatchedFolderIds = watchedFolderIds.ToArray() });
+
+            var cache = new Dictionary<VideoFileKey, CachedVideo>();
+            foreach (var row in rows)
+            {
+                var video = row.ToCachedVideo();
+                // NOCASE folds only ASCII, so two rows can differ only in non-ASCII case; ordered by Id, the newest wins.
+                cache[video.Key] = video;
+            }
+
+            return cache;
+        }
+
+        private void SaveToDatabase(IReadOnlyCollection<CachedVideo> videos)
+        {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
             using var transaction = connection.BeginTransaction();

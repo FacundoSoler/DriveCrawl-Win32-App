@@ -27,12 +27,11 @@ public sealed class VideoMetadataCacheTests : IDisposable
     public void Dispose() => _temp.Dispose();
 
     [Theory]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("  ")]
-    public void Constructor_BlankConnectionString_Throws(string? connectionString)
+    public void Constructor_BlankConnectionString_Throws(string connectionString)
     {
-        Should.Throw<ArgumentException>(() => new VideoMetadataCache(connectionString!));
+        Should.Throw<ArgumentException>(() => new VideoMetadataCache(connectionString));
     }
 
     [Fact]
@@ -76,6 +75,31 @@ public sealed class VideoMetadataCacheTests : IDisposable
     }
 
     [Fact]
+    public void Load_TwoRowsDifferingOnlyInNonAsciiCase_TheNewestWins()
+    {
+        // NOCASE folds only ASCII, so the database accepts both spellings while the dictionary sees one key.
+        _cache.Save(new[] { Video(FolderA, "Été.mp4", width: 640) });
+        _cache.Save(new[] { Video(FolderA, "été.mp4", width: 1280) });
+
+        var loaded = _cache.Load(new[] { FolderA });
+
+        Scalar("SELECT COUNT(*) FROM Files;").ShouldBe(2);
+        loaded.Values.ShouldHaveSingleItem().Properties.Width.ShouldBe(1280);
+    }
+
+    [Fact]
+    public void Load_DatabaseUnavailable_ReturnsEmpty()
+    {
+        UnavailableCache().Load(new[] { FolderA }).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Save_DatabaseUnavailable_DoesNotThrow()
+    {
+        Should.NotThrow(() => UnavailableCache().Save(new[] { Video(FolderA, "a.mp4") }));
+    }
+
+    [Fact]
     public void Save_SameRelativePathUnderTwoFolders_KeepsBothApart()
     {
         _cache.Save(new[] { Video(FolderA, "same.mp4", width: 640), Video(FolderB, "same.mp4", width: 1280) });
@@ -100,23 +124,25 @@ public sealed class VideoMetadataCacheTests : IDisposable
     }
 
     [Fact]
-    public void Save_FailingRow_RollsBackTheWholeBatch()
+    public void Save_FailingRow_RollsBackTheWholeBatchWithoutThrowing()
     {
         var valid = Video(FolderA, "ok.mp4");
         var unknownFolder = Video(999, "orphan.mp4");
 
-        Should.Throw<SqliteException>(() => _cache.Save(new[] { valid, unknownFolder }));
+        Should.NotThrow(() => _cache.Save(new[] { valid, unknownFolder }));
 
         Scalar("SELECT COUNT(*) FROM Files;").ShouldBe(0);
     }
 
     [Fact]
-    public void Save_Nothing_DoesNotTouchTheDatabase()
+    public void Save_Nothing_DoesNotCreateTheDatabase()
     {
-        var cacheWithoutDatabase = new VideoMetadataCache(
-            DatabaseLocation.BuildConnectionString(Path.Combine(_temp.Path, "missing", "none.db")));
+        string databasePath = Path.Combine(_temp.Path, "none.db");
+        var cache = new VideoMetadataCache(DatabaseLocation.BuildConnectionString(databasePath) + ";Pooling=False");
 
-        Should.NotThrow(() => cacheWithoutDatabase.Save(Array.Empty<CachedVideo>()));
+        cache.Save(Array.Empty<CachedVideo>());
+
+        File.Exists(databasePath).ShouldBeFalse();
     }
 
     [Theory]
@@ -157,6 +183,19 @@ public sealed class VideoMetadataCacheTests : IDisposable
 
         VideoFileKey.ForPath(@"F:\Movies\film.mp4", new[] { root }).ShouldBe(new VideoFileKey(7, @"Movies\film.mp4"));
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ForPath_FolderWithBlankPath_IsSkipped(string blankPath)
+    {
+        var folders = new[] { new WatchedFolders { Id = 9, Path = blankPath } }.Concat(Folders());
+
+        VideoFileKey.ForPath(@"C:\a\film.mp4", folders).ShouldBe(new VideoFileKey(FolderA, "film.mp4"));
+    }
+
+    private VideoMetadataCache UnavailableCache() =>
+        new(DatabaseLocation.BuildConnectionString(Path.Combine(_temp.Path, "no-such-dir", "library.db")));
 
     private static WatchedFolders[] Folders() => new[]
     {

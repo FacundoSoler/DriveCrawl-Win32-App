@@ -181,3 +181,4 @@ There are no broad interface layers or rewrites.
 **Why:** TagLib costs about 6.8 ms per video, so a Videos search over 1,000 videos spent about 6.8 s on metadata; the walk itself takes about 60 ms. Keying by relative path keeps rows valid when a drive letter changes. Results from the DB could be stale, and in duplicate mode a stale row could auto-select the only real copy for a permanent delete.
 
 **Alternatives considered:** using a folder's Date Modified as a skip signal was rejected. In-place edits don't change it, subfolder changes don't propagate to parents, and the walk is already cheap. On FAT drives a DST change can force a one-time re-read; no tolerance logic was added for that.
+Once size and Date Modified come from the directory listing (PR #15), NTFS updates them lazily for files still open for writing, so a video being written can show its previous cached duration until the writer closes it. Accepted: it never affects which results appear.

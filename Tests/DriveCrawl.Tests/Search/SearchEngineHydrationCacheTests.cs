@@ -73,7 +73,7 @@ public sealed class SearchEngineHydrationCacheTests : IDisposable
 
         await Hydrate(vm);
 
-        vm.Duration!.Value.TotalSeconds.ShouldBe(2, tolerance: 0.01);
+        vm.Duration.ShouldNotBeNull().TotalSeconds.ShouldBe(2, tolerance: 0.01);
         vm.BitrateKbps.ShouldBe(1_000);
     }
 
@@ -88,7 +88,7 @@ public sealed class SearchEngineHydrationCacheTests : IDisposable
         saved.Key.ShouldBe(new VideoFileKey(1, @"Sub\tone.wav"));
         saved.FileSize.ShouldBe(vm.FileSize);
         saved.ModifiedUtcTicks.ShouldBe(vm.ModifiedAt.ToUniversalTime().Ticks);
-        saved.Properties.Duration.ShouldBe(vm.Duration!.Value);
+        saved.Properties.Duration.ShouldBe(vm.Duration.ShouldNotBeNull());
     }
 
     [Fact]
@@ -138,8 +138,20 @@ public sealed class SearchEngineHydrationCacheTests : IDisposable
 
         await Should.NotThrowAsync(() => engine.HydrateVideoMetadataAsync(new[] { vm }, _folders, TestContext.Current.CancellationToken));
 
-        vm.Duration!.Value.TotalSeconds.ShouldBe(2, tolerance: 0.01);
+        vm.Duration.ShouldNotBeNull().TotalSeconds.ShouldBe(2, tolerance: 0.01);
         vm.BitrateKbps.ShouldBe(1_000);
+    }
+
+    [Fact]
+    public async Task HydrateVideoMetadataAsync_FolderWithBlankPath_StillHydratesAndCaches()
+    {
+        var folders = new[] { new WatchedFolders { Id = 2, Path = "" } }.Concat(_folders).ToList();
+        var vm = FoundFile(WriteWav(@"media\tone.wav", seconds: 2));
+
+        await _engine.HydrateVideoMetadataAsync(new[] { vm }, folders, TestContext.Current.CancellationToken);
+
+        vm.Duration.ShouldNotBeNull();
+        _cache.Load(new[] { 1 }).Keys.ShouldBe(new[] { new VideoFileKey(1, "tone.wav") });
     }
 
     private static void InsertWatchedFolder(string connectionString, string path)
@@ -158,7 +170,7 @@ public sealed class SearchEngineHydrationCacheTests : IDisposable
     private string WriteWav(string relativePath, int seconds)
     {
         string path = Path.Combine(_temp.Path, relativePath);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Directory.CreateDirectory(new FileInfo(path).DirectoryName ?? _temp.Path);
         TestMedia.WriteSilentWav(path, sampleRate: 8_000, seconds: seconds);
         return path;
     }

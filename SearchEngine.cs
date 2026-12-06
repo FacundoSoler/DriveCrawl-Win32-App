@@ -1,5 +1,4 @@
 ﻿using DriveCrawl_Win32_App.Models;
-using Microsoft.Data.Sqlite;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
@@ -108,22 +107,8 @@ namespace DriveCrawl_Win32_App.Services
             });
         }
 
-        private IReadOnlyDictionary<VideoFileKey, CachedVideo> LoadCachedVideos(IReadOnlyList<WatchedFolders> folders)
-        {
-            if (_metadataCache is null)
-                return NoCachedVideos;
-
-            try
-            {
-                return _metadataCache.Load(folders.Select(f => f.Id));
-            }
-            catch (SqliteException ex)
-            {
-                // A broken cache must not break the search: every video is simply read with TagLib.
-                Debug.WriteLine($"Video metadata cache could not be read: {ex.Message}");
-                return NoCachedVideos;
-            }
-        }
+        private IReadOnlyDictionary<VideoFileKey, CachedVideo> LoadCachedVideos(IReadOnlyList<WatchedFolders> folders) =>
+            _metadataCache?.Load(folders.Select(f => f.Id)) ?? NoCachedVideos;
 
         private static void HydrateFile(FileViewModel file, IReadOnlyList<WatchedFolders> folders,
             IReadOnlyDictionary<VideoFileKey, CachedVideo> cachedVideos, ConcurrentBag<CachedVideo> freshlyRead)
@@ -173,20 +158,8 @@ namespace DriveCrawl_Win32_App.Services
             }
         }
 
-        private void SaveFreshlyReadVideos(ConcurrentBag<CachedVideo> freshlyRead)
-        {
-            if (_metadataCache is null)
-                return;
-
-            try
-            {
-                _metadataCache.Save(freshlyRead.ToList());
-            }
-            catch (SqliteException ex)
-            {
-                Debug.WriteLine($"Video metadata cache could not be saved: {ex.Message}");
-            }
-        }
+        private void SaveFreshlyReadVideos(ConcurrentBag<CachedVideo> freshlyRead) =>
+            _metadataCache?.Save(freshlyRead.ToList());
 
         internal static bool MatchesFileTypeFilter(string extension, FileTypeFilter filter)
         {
