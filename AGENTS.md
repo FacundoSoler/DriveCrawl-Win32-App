@@ -92,6 +92,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - Search pipeline: `MainWindow.StartSearch` → `SearchCoordinator.ExecuteSearchAsync` → `SearchEngine.Search`.
   - `SearchEngine.Search` walks the file system live with `Directory.EnumerateFiles`.
   - Video metadata (TagLib) loads afterwards in the background through the returned `hydrationTask`.
+    `VideoMetadataCache` skips TagLib for videos whose size and Date Modified match their cached row (D-017).
   - Thumbnails load separately through `ThumbnailManager` → `ShellThumbnailService` (COM).
 - `WatchedFolders` rows are called **Search Locations** in the UI.
   - `DatabaseService.GetFolders()` reads them for searching.
@@ -100,7 +101,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - Search locations must never overlap. One folder inside another makes each file appear twice,
   so duplicate mode would mark the only copy for deletion.
   `SearchLocationRules` enforces this and also compares paths case-insensitively. Keep those rules in place.
-  - Search does **not** use the DB index. The `Files`, `Tags` and `FileTags` tables exist in the schema but nothing uses them.
+  - The live walk is the only source of results. Never return or create results from the DB: a stale row could
+    get the only real copy deleted. `Files` + `VideoMetadata` only cache video metadata; `Tags`/`FileTags` are unused.
 - File location and namespace don't always match. Check the namespace before you add `using`s:
   - `SearchEngine.cs` is at the root but in namespace `DriveCrawl_Win32_App.Services`.
   - `DatabaseService.cs` is at the root but in namespace `DriveCrawl_Win32_App.Data`.
@@ -130,8 +132,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **To change the schema:** add the next `NNNN_*.sql`. Never edit a script that has already shipped.
   - Versions must be sequential starting at 1.
   - SQLite can't alter constraints in place, so a column or constraint change needs a table rebuild script.
-  - Before the first rebuild: foreign keys are on and `PRAGMA foreign_keys=OFF` is ignored inside a transaction,
-    so dropping `Files` or `Tags` would cascade-delete `FileTags`. Make the migrator foreign-key safe first.
+  - Foreign keys are on and `PRAGMA foreign_keys=OFF` is ignored inside a transaction, so dropping a parent table
+    cascade-deletes its children's rows. 0003 could drop `Files` only because it was empty, and dropped children first.
+    Make the migrator foreign-key safe before rebuilding a table that holds data.
   - Scripts contain schema only. No seed or personal data.
 - **Foreign keys:** `DatabaseLocation.BuildConnectionString` turns them on for every connection.
   Build connection strings through it so the `ON DELETE CASCADE` rules keep working.

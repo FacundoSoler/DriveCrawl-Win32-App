@@ -53,7 +53,7 @@ public sealed class SchemaMigratorTests : IDisposable
 
         applied.ShouldBe(migrator.LatestVersion);
         migrator.GetCurrentVersion().ShouldBe(migrator.LatestVersion);
-        Tables().ShouldBe(new[] { "FileTags", "Files", "Tags", "WatchedFolders" });
+        Tables().ShouldBe(new[] { "FileTags", "Files", "Tags", "VideoMetadata", "WatchedFolders" });
     }
 
     [Fact]
@@ -61,20 +61,29 @@ public sealed class SchemaMigratorTests : IDisposable
     {
         CreateMigrator().MigrateToLatest();
 
-        foreach (var table in new[] { "WatchedFolders", "Files", "Tags", "FileTags" })
+        foreach (var table in new[] { "WatchedFolders", "Files", "VideoMetadata", "Tags", "FileTags" })
         {
             Scalar<long>($"SELECT COUNT(*) FROM {table};").ShouldBe(0, table);
         }
     }
 
     [Fact]
-    public void FreshDatabase_HasFileNameIndex_ButNotTheRedundantFullPathIndex()
+    public void FreshDatabase_HasNoLegacyFilesIndexes()
     {
         CreateMigrator().MigrateToLatest();
 
         var indexes = Indexes();
-        indexes.ShouldContain("idx_file_name");
+        indexes.ShouldNotContain("idx_file_name");
         indexes.ShouldNotContain("idx_full_path");
+    }
+
+    [Fact]
+    public void FreshDatabase_FilesAndVideoMetadata_HaveTheCacheColumns()
+    {
+        CreateMigrator().MigrateToLatest();
+
+        Columns("Files").ShouldBe(new[] { "Id", "WatchedFolderId", "RelativePath", "FileSize", "ModifiedUtcTicks" });
+        Columns("VideoMetadata").ShouldBe(new[] { "FileId", "DurationTicks", "Width", "Height" });
     }
 
     [Fact]
@@ -82,10 +91,83 @@ public sealed class SchemaMigratorTests : IDisposable
     {
         CreateMigrator().MigrateToLatest();
 
-        var foreignKeys = Query("SELECT \"table\", on_delete FROM pragma_foreign_key_list('FileTags') ORDER BY \"table\";",
-            r => (Table: r.GetString(0), OnDelete: r.GetString(1)));
+        ForeignKeys("FileTags").ShouldBe(new[] { ("Files", "CASCADE"), ("Tags", "CASCADE") });
+    }
 
-        foreignKeys.ShouldBe(new[] { ("Files", "CASCADE"), ("Tags", "CASCADE") });
+    [Fact]
+    public void FreshDatabase_DeclaresCascadingForeignKeysOnFilesAndVideoMetadata()
+    {
+        CreateMigrator().MigrateToLatest();
+
+        ForeignKeys("Files").ShouldBe(new[] { ("WatchedFolders", "CASCADE") });
+        ForeignKeys("VideoMetadata").ShouldBe(new[] { ("Files", "CASCADE") });
+    }
+
+    [Fact]
+    public void Files_SameRelativePathInAnotherCase_IsRejectedInTheSameFolder()
+    {
+        CreateMigrator().MigrateToLatest();
+        Execute("""
+            INSERT INTO WatchedFolders (Id, Path) VALUES (1, 'C:\media');
+            INSERT INTO Files (WatchedFolderId, RelativePath, FileSize, ModifiedUtcTicks) VALUES (1, 'Movies\a.mp4', 1, 1);
+            """);
+
+        Should.Throw<SqliteException>(() => Execute("""
+            INSERT INTO Files (WatchedFolderId, RelativePath, FileSize, ModifiedUtcTicks) VALUES (1, 'MOVIES\A.MP4', 1, 1);
+            """)).SqliteErrorCode.ShouldBe(19);
+    }
+
+    [Fact]
+    public void Files_SameRelativePathUnderAnotherFolder_IsAccepted()
+    {
+        CreateMigrator().MigrateToLatest();
+        Execute("""
+            INSERT INTO WatchedFolders (Id, Path) VALUES (1, 'C:\media'), (2, 'D:\media');
+            INSERT INTO Files (WatchedFolderId, RelativePath, FileSize, ModifiedUtcTicks) VALUES (1, 'a.mp4', 1, 1);
+            INSERT INTO Files (WatchedFolderId, RelativePath, FileSize, ModifiedUtcTicks) VALUES (2, 'a.mp4', 1, 1);
+            """);
+
+        Scalar<long>("SELECT COUNT(*) FROM Files;").ShouldBe(2);
+    }
+
+    [Fact]
+    public void DatabaseAtVersion2_MigratesToVersion3_KeepingWatchedFolders()
+    {
+        new SchemaMigrator(_connectionString, EmbeddedSchemaMigrations.Load().Take(2).ToList()).MigrateToLatest();
+        Execute("""INSERT INTO WatchedFolders (Path) VALUES ('C:\media');""");
+        var migrator = CreateMigrator();
+
+        int applied = migrator.MigrateToLatest();
+
+        applied.ShouldBe(1);
+        migrator.GetCurrentVersion().ShouldBe(3);
+        Scalar<long>("SELECT COUNT(*) FROM WatchedFolders;").ShouldBe(1);
+        Columns("Files").ShouldContain("RelativePath");
+        Tables().ShouldContain("VideoMetadata");
+    }
+
+    [Fact]
+    public void DeletingAWatchedFolder_CascadesToItsFilesAndVideoMetadata()
+    {
+        CreateMigrator().MigrateToLatest();
+        InsertCachedVideo();
+
+        Execute("DELETE FROM WatchedFolders WHERE Id = 1;");
+
+        Scalar<long>("SELECT COUNT(*) FROM Files;").ShouldBe(0);
+        Scalar<long>("SELECT COUNT(*) FROM VideoMetadata;").ShouldBe(0);
+    }
+
+    [Fact]
+    public void DeletingAFile_CascadesToItsVideoMetadata()
+    {
+        CreateMigrator().MigrateToLatest();
+        InsertCachedVideo();
+
+        Execute("DELETE FROM Files WHERE Id = 1;");
+
+        Scalar<long>("SELECT COUNT(*) FROM VideoMetadata;").ShouldBe(0);
+        Scalar<long>("SELECT COUNT(*) FROM WatchedFolders;").ShouldBe(1);
     }
 
     [Fact]
@@ -136,8 +218,8 @@ public sealed class SchemaMigratorTests : IDisposable
     public void DeletingAFile_CascadesToItsTags()
     {
         CreateMigrator().MigrateToLatest();
+        InsertCachedVideo();
         Execute("""
-            INSERT INTO Files (Id, FullPath, FileName) VALUES (1, 'C:\a.mp4', 'a.mp4');
             INSERT INTO Tags (Id, TagName) VALUES (1, 'holiday');
             INSERT INTO FileTags (FileId, TagId) VALUES (1, 1);
             """);
@@ -215,6 +297,19 @@ public sealed class SchemaMigratorTests : IDisposable
 
     private List<string> Tables() =>
         Query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name;", r => r.GetString(0));
+
+    private void InsertCachedVideo() => Execute("""
+        INSERT INTO WatchedFolders (Id, Path) VALUES (1, 'C:\media');
+        INSERT INTO Files (Id, WatchedFolderId, RelativePath, FileSize, ModifiedUtcTicks) VALUES (1, 1, 'a.mp4', 100, 42);
+        INSERT INTO VideoMetadata (FileId, DurationTicks, Width, Height) VALUES (1, 10000000, 1920, 1080);
+        """);
+
+    private List<string> Columns(string table) =>
+        Query($"SELECT name FROM pragma_table_info('{table}') ORDER BY cid;", r => r.GetString(0));
+
+    private List<(string Table, string OnDelete)> ForeignKeys(string table) =>
+        Query($"SELECT \"table\", on_delete FROM pragma_foreign_key_list('{table}') ORDER BY \"table\";",
+            r => (r.GetString(0), r.GetString(1)));
 
     private List<string> Indexes() =>
         Query("SELECT name FROM sqlite_master WHERE type = 'index';", r => r.GetString(0));
