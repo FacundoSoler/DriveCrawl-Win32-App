@@ -24,7 +24,7 @@ namespace DriveCrawl_Win32_App
         private readonly SearchTimerManager _timerManager;
         private readonly ThumbnailManager _thumbnailManager;
         private readonly FileActionsManager _fileActionsManager;
-        private readonly CheckedRangeSelector _checkedRange = new();
+        private readonly ResultRowRangeSelector _resultRowRangeSelector = new();
 
         private CancellationTokenSource? _searchCts;
         private bool _isOperationInProgress;
@@ -332,22 +332,22 @@ namespace DriveCrawl_Win32_App
 
         #endregion
 
-        #region Range Checking
+        #region Select Range
 
-        private void CheckFromClickedBox(FileViewModel file)
+        private void ExtendOrRestartSelectRangeAtClickedRow(FileViewModel clickedRow)
         {
             if (Keyboard.Modifiers == ModifierKeys.Shift)
-                _checkedRange.ExtendTo(VisibleResultRows(), file);
+                _resultRowRangeSelector.ExtendRangeToRow(GetResultRowsInDisplayOrder(), clickedRow);
             else
-                _checkedRange.StartAt(file, file.IsSelected);
+                _resultRowRangeSelector.StartRangeAtRow(clickedRow, clickedRow.IsSelected);
 
-            MakeCurrentRow(file);
+            MoveResultsGridFocusToRow(clickedRow);
         }
 
-        private List<FileViewModel> VisibleResultRows() => ResultsGrid.Items.OfType<FileViewModel>().ToList();
+        private List<FileViewModel> GetResultRowsInDisplayOrder() => ResultsGrid.Items.OfType<FileViewModel>().ToList();
 
         // Keeping the grid's current cell and focus on the new row lets plain arrow keys carry on from there.
-        private void MakeCurrentRow(FileViewModel row)
+        private void MoveResultsGridFocusToRow(FileViewModel row)
         {
             ResultsGrid.SelectedItem = row;
             ResultsGrid.ScrollIntoView(row);
@@ -464,10 +464,10 @@ namespace DriveCrawl_Win32_App
         {
             if (e.Key is not (Key.Up or Key.Down) || Keyboard.Modifiers != ModifierKeys.Shift) return;
 
-            var target = _checkedRange.ExtendOneRow(
-                VisibleResultRows(), ResultsGrid.SelectedItem as FileViewModel, downwards: e.Key == Key.Down);
-            if (target is not null)
-                MakeCurrentRow(target);
+            var rangeEndRow = _resultRowRangeSelector.ExtendRangeOneRowFromCurrentRow(
+                GetResultRowsInDisplayOrder(), ResultsGrid.SelectedItem as FileViewModel, moveDown: e.Key == Key.Down);
+            if (rangeEndRow is not null)
+                MoveResultsGridFocusToRow(rangeEndRow);
 
             ShowHideActionButtons();
             e.Handled = true;
@@ -479,15 +479,15 @@ namespace DriveCrawl_Win32_App
 
         private void SelectFileCheckBox_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is CheckBox { DataContext: FileViewModel file })
-                CheckFromClickedBox(file);
+            if (sender is CheckBox { DataContext: FileViewModel clickedRow })
+                ExtendOrRestartSelectRangeAtClickedRow(clickedRow);
 
             ShowHideActionButtons();
         }
 
         private void ChkSelectAll_Click(object sender, RoutedEventArgs e)
         {
-            _checkedRange.Clear();
+            _resultRowRangeSelector.ForgetRange();
 
             if (sender is CheckBox chkSelectAll && chkSelectAll.IsChecked.HasValue)
             {
