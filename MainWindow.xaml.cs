@@ -331,42 +331,6 @@ namespace DriveCrawl_Win32_App
 
         #endregion
 
-        #region Shift Selection
-
-        private void CheckSelectBoxOnCurrentResultRow()
-        {
-            if (ResultsGrid.SelectedItem is not FileViewModel currentRow) return;
-
-            currentRow.IsSelected = true;
-            ShowHideActionButtons();
-        }
-
-        private void MoveToAdjacentResultRowAndToggleItsSelectBox(bool moveDown)
-        {
-            var rowsInDisplayOrder = ResultsGrid.Items.OfType<FileViewModel>().ToList();
-            var adjacentRow = ResultRowSelectBoxToggler.ToggleSelectBoxOnAdjacentRow(rowsInDisplayOrder, ResultsGrid.SelectedIndex, moveDown);
-            if (adjacentRow is null) return;
-
-            MoveResultsGridFocusToRow(adjacentRow);
-            ShowHideActionButtons();
-        }
-
-        // Moving the current cell and focus too lets plain arrow keys carry on from the new row.
-        private void MoveResultsGridFocusToRow(FileViewModel row)
-        {
-            ResultsGrid.SelectedItem = row;
-            ResultsGrid.ScrollIntoView(row);
-            ResultsGrid.CurrentCell = new DataGridCellInfo(row, ResultsGrid.Columns[0]);
-
-            if (ResultsGrid.ItemContainerGenerator.ContainerFromItem(row) is DataGridRow rowContainer
-                && ResultsGrid.Columns[0].GetCellContent(rowContainer)?.Parent is DataGridCell firstCell)
-            {
-                firstCell.Focus();
-            }
-        }
-
-        #endregion
-
         #region Event Handlers - Search bar
 
         private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
@@ -467,15 +431,20 @@ namespace DriveCrawl_Win32_App
 
         private void ResultsGrid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key is Key.LeftShift or Key.RightShift && !e.IsRepeat)
-            {
-                CheckSelectBoxOnCurrentResultRow();
-            }
-            else if (e.Key is Key.Up or Key.Down && Keyboard.Modifiers == ModifierKeys.Shift)
-            {
-                MoveToAdjacentResultRowAndToggleItsSelectBox(moveDown: e.Key == Key.Down);
-                e.Handled = true;
-            }
+            if (e.Key is not (Key.LeftShift or Key.RightShift) || e.IsRepeat) return;
+
+            ShiftArrowRowSelection.CheckSelectBoxOnCurrentRow(ResultsGrid.SelectedItem);
+            ShowHideActionButtons();
+        }
+
+        // In single-row mode the grid itself moves the selection on Shift+Up/Down, so we only toggle the row it moved to.
+        private void ResultsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            bool movedWithShiftArrow = Keyboard.Modifiers == ModifierKeys.Shift
+                                       && (Keyboard.IsKeyDown(Key.Up) || Keyboard.IsKeyDown(Key.Down));
+
+            ShiftArrowRowSelection.ToggleSelectBoxOnRowMovedTo(e.AddedItems, movedWithShiftArrow);
+            ShowHideActionButtons();
         }
 
         #endregion

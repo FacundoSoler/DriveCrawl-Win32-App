@@ -522,7 +522,8 @@
         <Border Grid.Row="4" Background="#0F1117">
             <DataGrid x:Name="ResultsGrid"
                       AutoGenerateColumns="False"
-                      PreviewKeyDown="ResultsGrid_PreviewKeyDown">
+                      PreviewKeyDown="ResultsGrid_PreviewKeyDown"
+                      SelectionChanged="ResultsGrid_SelectionChanged">
                 <DataGrid.Columns>
                     <!-- Select column with Select All Header -->
                     <DataGridTemplateColumn Width="48">
@@ -530,7 +531,6 @@
                             <CheckBox x:Name="ChkSelectAll"
                               Style="{StaticResource DarkCheckBox}"
                               Click="ChkSelectAll_Click"
-                              ToolTip="Select all. Hold Shift to check the current row, then press ↑/↓ to check or uncheck each row you move to."
                               HorizontalAlignment="Center"
                               VerticalAlignment="Center"/>
                         </DataGridTemplateColumn.Header>
