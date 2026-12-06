@@ -17,6 +17,9 @@
   - Private Methods (Logic) in the middle.
   - Event Handlers (Click, etc.) ALWAYS at the bottom of the file.
 - **Naming:** Methods must be self-explanatory. If a name needs a comment to be understood, the name is wrong.
+  - Use a verb plus the concrete noun it acts on, with any detail that removes doubt about *what* is changed: `MoveResultsGridFocusToRow(row)`, not `MakeCurrentRow(row)`.
+  - Use plain, conventional verbs: Get, Set, Add, Remove, Clear, Update, Start, Move, Find. Avoid unusual ones such as `Forget` or `Make`.
+  - Longer names are fine when they add clarity. The same applies to parameters, fields and locals (`clickedRow`, not `file`).
 - **Comments:** 
   - NO one-liner comments describing what the code does (e.g., `// Increment i`).
   - ONLY use comments for "Why" (reasoning/intent), not "What".
