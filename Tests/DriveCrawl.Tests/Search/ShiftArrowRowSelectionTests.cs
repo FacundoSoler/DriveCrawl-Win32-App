@@ -21,14 +21,14 @@ public class ShiftArrowRowSelectionTests
 
     private void MoveWithShiftArrowTo(int rowIndex)
     {
-        ShiftArrowRowSelection.UpdateSelectBoxesAfterShiftArrowMove(_rows, _startRow, new[] { _rows[_currentRowIndex] }, new[] { _rows[rowIndex] });
+        ShiftArrowRowSelection.ApplyMultipleRowsSelection(_rows, _startRow, new[] { _rows[_currentRowIndex] }, new[] { _rows[rowIndex] });
         _currentRowIndex = rowIndex;
     }
 
     private bool[] GetSelectBoxStates() => _rows.Select(r => r.IsSelected).ToArray();
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_DownFromSecondToFifthRow_ChecksSecondToFifthRows()
+    public void ApplyMultipleRowsSelection_DownFromSecondToFifthRow_ChecksSecondToFifthRows()
     {
         PressShiftOnRow(1);
         MoveWithShiftArrowTo(2);
@@ -39,7 +39,7 @@ public class ShiftArrowRowSelectionTests
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_ReversingAtFifthRow_UnchecksFifthRowFirst()
+    public void ApplyMultipleRowsSelection_ReversingAtFifthRow_UnchecksFifthRowFirst()
     {
         PressShiftOnRow(1);
         MoveWithShiftArrowTo(2);
@@ -52,7 +52,7 @@ public class ShiftArrowRowSelectionTests
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_ReversingBackToStartRow_LeavesOnlyStartRowChecked()
+    public void ApplyMultipleRowsSelection_ReversingBackToStartRow_LeavesOnlyStartRowChecked()
     {
         PressShiftOnRow(1);
         MoveWithShiftArrowTo(2);
@@ -67,7 +67,7 @@ public class ShiftArrowRowSelectionTests
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_UpFromFourthRow_ChecksSecondToFourthRows()
+    public void ApplyMultipleRowsSelection_UpFromFourthRow_ChecksSecondToFourthRows()
     {
         PressShiftOnRow(3);
         MoveWithShiftArrowTo(2);
@@ -77,7 +77,7 @@ public class ShiftArrowRowSelectionTests
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_CrossingTheStartRow_ChecksTheOtherSide()
+    public void ApplyMultipleRowsSelection_CrossingTheStartRow_ChecksTheOtherSide()
     {
         PressShiftOnRow(2);
         MoveWithShiftArrowTo(3);
@@ -88,7 +88,7 @@ public class ShiftArrowRowSelectionTests
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_ExtendingOntoAnAlreadyCheckedRow_KeepsBothChecked()
+    public void ApplyMultipleRowsSelection_ExtendingOntoAnAlreadyCheckedRow_KeepsBothChecked()
     {
         _rows[3].IsSelected = true;
 
@@ -100,17 +100,17 @@ public class ShiftArrowRowSelectionTests
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_NoRowHighlightedBefore_ChangesNothing()
+    public void ApplyMultipleRowsSelection_NothingHighlightedBefore_ChangesNothing()
     {
-        ShiftArrowRowSelection.UpdateSelectBoxesAfterShiftArrowMove(_rows, startRow: null, Array.Empty<FileViewModel>(), new[] { _rows[0] });
+        ShiftArrowRowSelection.ApplyMultipleRowsSelection(_rows, startRow: null, Array.Empty<FileViewModel>(), new[] { _rows[0] });
 
         GetSelectBoxStates().ShouldAllBe(isChecked => !isChecked);
     }
 
     [Fact]
-    public void UpdateSelectBoxesAfterShiftArrowMove_NoStartRow_ExtendsFromTheRowLeft()
+    public void ApplyMultipleRowsSelection_NoStartRow_ExtendsFromThePreviouslyHighlightedRow()
     {
-        ShiftArrowRowSelection.UpdateSelectBoxesAfterShiftArrowMove(_rows, startRow: null, new[] { _rows[1] }, new[] { _rows[2] });
+        ShiftArrowRowSelection.ApplyMultipleRowsSelection(_rows, startRow: null, new[] { _rows[1] }, new[] { _rows[2] });
 
         GetSelectBoxStates().ShouldBe(new[] { false, false, true, false, false, false });
     }

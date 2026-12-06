@@ -10,21 +10,23 @@ namespace DriveCrawl_Win32_App.Services
                 row.IsSelected = true;
         }
 
-        // Moving away from the start row grows the checked run; moving back toward it shrinks the run from its far end.
-        public static void UpdateSelectBoxesAfterShiftArrowMove(IList rowsInDisplayOrder, object? startRow, IList rowsLeft, IList rowsLanded)
+        // The highlight moving farther from the start row extends the selection; moving back toward it shrinks the selection from its far end.
+        public static void ApplyMultipleRowsSelection(IList rowsInDisplayOrder, object? startRow, IList previouslyHighlightedRows, IList newlyHighlightedRows)
         {
-            if (rowsLeft.Count != 1 || rowsLanded.Count != 1
-                || rowsLeft[0] is not FileViewModel rowLeft || rowsLanded[0] is not FileViewModel rowLanded) return;
+            if (previouslyHighlightedRows.Count != 1 || newlyHighlightedRows.Count != 1
+                || previouslyHighlightedRows[0] is not FileViewModel previouslyHighlightedRow
+                || newlyHighlightedRows[0] is not FileViewModel newlyHighlightedRow) return;
 
-            int rowLeftIndex = rowsInDisplayOrder.IndexOf(rowLeft);
+            int previouslyHighlightedRowIndex = rowsInDisplayOrder.IndexOf(previouslyHighlightedRow);
+            int newlyHighlightedRowIndex = rowsInDisplayOrder.IndexOf(newlyHighlightedRow);
             int startRowIndex = startRow is null ? -1 : rowsInDisplayOrder.IndexOf(startRow);
-            if (startRowIndex < 0) startRowIndex = rowLeftIndex;
+            if (startRowIndex < 0) startRowIndex = previouslyHighlightedRowIndex;
 
-            bool movedAwayFromStartRow = Math.Abs(rowsInDisplayOrder.IndexOf(rowLanded) - startRowIndex) > Math.Abs(rowLeftIndex - startRowIndex);
-            if (movedAwayFromStartRow)
-                rowLanded.IsSelected = true;
+            bool isExtendingSelection = Math.Abs(newlyHighlightedRowIndex - startRowIndex) > Math.Abs(previouslyHighlightedRowIndex - startRowIndex);
+            if (isExtendingSelection)
+                newlyHighlightedRow.IsSelected = true;
             else
-                rowLeft.IsSelected = false;
+                previouslyHighlightedRow.IsSelected = false;
         }
     }
 }

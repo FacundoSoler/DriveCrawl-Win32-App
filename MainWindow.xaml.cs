@@ -449,7 +449,7 @@ namespace DriveCrawl_Win32_App
                                        && (Keyboard.IsKeyDown(Key.Up) || Keyboard.IsKeyDown(Key.Down));
             if (!movedWithShiftArrow) return;
 
-            ShiftArrowRowSelection.UpdateSelectBoxesAfterShiftArrowMove(ResultsGrid.Items, _shiftSelectionStartRow, e.RemovedItems, e.AddedItems);
+            ShiftArrowRowSelection.ApplyMultipleRowsSelection(ResultsGrid.Items, _shiftSelectionStartRow, e.RemovedItems, e.AddedItems);
             UpdateActionButtonsAndSelectionSummary();
         }
 
