@@ -6,7 +6,8 @@
 - **Extraction:** If a method does more than one thing or is too long, extract it.
 - **Minimal change ("no code is the best code"):** First check whether the problem can be solved without code. If not, write the smallest change that solves it.
 - **No over-engineering:** Don't code for problems we don't have yet, unless it's an architectural choice we already know will pay off in the medium to long term.
-- **Architecture:** Always ask the maintainer before an architectural change or a new pattern (DI, MVVM, interfaces, a new library). The maintainer decides.
+- **Design patterns:** Use well-known design patterns (Strategy, Factory, Command, Repository, ...) where they remove duplication or make a SOLID violation go away. Follow the patterns the code already uses.
+- **Propose, then ask:** When coding or reviewing, if you see a chance to bring in a new design pattern or make an architectural change (DI, MVVM, interfaces, a new library), always propose it, even outside the task. Never implement it on your own: explain the problem it solves, its cost and your recommendation. The maintainer decides.
 
 ## C# / WPF Conventions
 - **File Structure:** 
