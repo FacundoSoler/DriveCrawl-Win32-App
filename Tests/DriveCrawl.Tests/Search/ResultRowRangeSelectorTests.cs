@@ -191,12 +191,12 @@ public class ResultRowRangeSelectorTests
     }
 
     [Fact]
-    public void ForgetRange_ThenExtendingToARow_ChangesNoRows()
+    public void ClearRange_ThenExtendingToARow_ChangesNoRows()
     {
         var rows = CreateRows(4);
         _selector.StartRangeAtRow(rows[0], rangeSelectState: true);
 
-        _selector.ForgetRange();
+        _selector.ClearRange();
         _selector.ExtendRangeToRow(rows, rows[3]);
 
         GetSelectStates(rows).ShouldBe(new[] { false, false, false, false });

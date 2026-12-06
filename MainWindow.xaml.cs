@@ -334,7 +334,7 @@ namespace DriveCrawl_Win32_App
 
         #region Select Range
 
-        private void ExtendOrRestartSelectRangeAtClickedRow(FileViewModel clickedRow)
+        private void StartOrExtendSelectRangeAtClickedRow(FileViewModel clickedRow)
         {
             if (Keyboard.Modifiers == ModifierKeys.Shift)
                 _resultRowRangeSelector.ExtendRangeToRow(GetResultRowsInDisplayOrder(), clickedRow);
@@ -480,14 +480,14 @@ namespace DriveCrawl_Win32_App
         private void SelectFileCheckBox_Click(object sender, RoutedEventArgs e)
         {
             if (sender is CheckBox { DataContext: FileViewModel clickedRow })
-                ExtendOrRestartSelectRangeAtClickedRow(clickedRow);
+                StartOrExtendSelectRangeAtClickedRow(clickedRow);
 
             ShowHideActionButtons();
         }
 
         private void ChkSelectAll_Click(object sender, RoutedEventArgs e)
         {
-            _resultRowRangeSelector.ForgetRange();
+            _resultRowRangeSelector.ClearRange();
 
             if (sender is CheckBox chkSelectAll && chkSelectAll.IsChecked.HasValue)
             {

@@ -20,7 +20,7 @@ namespace DriveCrawl_Win32_App.Services
             _selectStatesBeforeRange.Clear();
         }
 
-        public void ForgetRange()
+        public void ClearRange()
         {
             _rangeAnchorRow = null;
             _rangeEndRow = null;
@@ -62,17 +62,17 @@ namespace DriveCrawl_Win32_App.Services
                 return;
             }
 
-            ApplyRangeSelectStateToRowsBetween(rowsInDisplayOrder, Math.Min(anchorRowIndex, targetRowIndex), Math.Max(anchorRowIndex, targetRowIndex));
+            SetRangeSelectStateOnRowsBetween(rowsInDisplayOrder, Math.Min(anchorRowIndex, targetRowIndex), Math.Max(anchorRowIndex, targetRowIndex));
             _rangeEndRow = targetRow;
         }
 
-        private void ApplyRangeSelectStateToRowsBetween(IReadOnlyList<FileViewModel> rowsInDisplayOrder, int firstRowIndex, int lastRowIndex)
+        private void SetRangeSelectStateOnRowsBetween(IReadOnlyList<FileViewModel> rowsInDisplayOrder, int firstRowIndex, int lastRowIndex)
         {
             var rowsInRange = new HashSet<FileViewModel>(ReferenceEqualityComparer.Instance);
             for (int i = firstRowIndex; i <= lastRowIndex; i++)
                 rowsInRange.Add(rowsInDisplayOrder[i]);
 
-            RestorePreviousSelectStateOfRowsOutside(rowsInRange);
+            RestoreSelectStateOfRowsOutsideRange(rowsInRange);
 
             foreach (var row in rowsInRange)
             {
@@ -81,7 +81,7 @@ namespace DriveCrawl_Win32_App.Services
             }
         }
 
-        private void RestorePreviousSelectStateOfRowsOutside(HashSet<FileViewModel> rowsInRange)
+        private void RestoreSelectStateOfRowsOutsideRange(HashSet<FileViewModel> rowsInRange)
         {
             foreach (var (row, selectStateBeforeRange) in _selectStatesBeforeRange.ToList())
             {
