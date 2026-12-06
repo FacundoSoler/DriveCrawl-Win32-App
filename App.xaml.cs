@@ -41,7 +41,10 @@ namespace DriveCrawl_Win32_App
                 new SystemPathProbe(),
                 dataLocations,
                 locationPrompt);
-            var mainWindow = new MainWindow(new DatabaseService(connectionString), searchLocationsPrompt);
+            var mainWindow = new MainWindow(
+                new DatabaseService(connectionString),
+                new SearchEngine(new VideoMetadataCache(connectionString)),
+                searchLocationsPrompt);
 
             // Startup runs with OnExplicitShutdown so closing the first-run dialog doesn't end the app; from here on the main window decides.
             MainWindow = mainWindow;

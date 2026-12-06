@@ -167,3 +167,17 @@ There are no broad interface layers or rewrites.
 - With the exe-folder default, a developer's library lived in `bin\<config>`. Deleting `bin`, switching Debug/Release or using another clone silently started an empty library.
 - D-006 avoided the profile because a hidden AppData folder is obscure. The path in the dialog, the open-folder button and the README now make it visible.
 - A failed or lossy migration could not be undone, and older builds refuse an upgraded file.
+
+## D-017 · Cache video metadata in the library; the live walk stays the source of truth
+**Date:** 2026-12-06 · **Status:** Accepted
+**Decision:**
+- Only video metadata is cached: `Files` (watched folder, path relative to its root, size, Date Modified) plus `VideoMetadata` (duration, width, height). Bitrate is not stored; it is derived from size and duration.
+- A cached row is valid while size and Date Modified both match exactly. Anything else is read again with TagLib and the row is updated.
+- Only videos that go through metadata hydration (Videos filter) get rows. Results always come from the live walk, never from the DB.
+- No pruning of rows for deleted files yet: a leftover row is harmless because the walk decides what exists. Pruning needs a rule for full, unfiltered walks.
+- If the cache fails, hydration falls back to TagLib for every video.
+- Caching every file is deferred until a feature reads those rows (for example tags). A background refresh may come later.
+
+**Why:** TagLib costs about 6.8 ms per video, so a Videos search over 1,000 videos spent about 6.8 s on metadata; the walk itself takes about 60 ms. Keying by relative path keeps rows valid when a drive letter changes. Results from the DB could be stale, and in duplicate mode a stale row could auto-select the only real copy for a permanent delete.
+
+**Alternatives considered:** using a folder's Date Modified as a skip signal was rejected. In-place edits don't change it, subfolder changes don't propagate to parents, and the walk is already cheap. On FAT drives a DST change can force a one-time re-read; no tolerance logic was added for that.

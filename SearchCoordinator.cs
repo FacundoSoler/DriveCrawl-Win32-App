@@ -55,7 +55,7 @@ namespace DriveCrawl_Win32_App
             Task hydrationTask = Task.CompletedTask;
 
             if (fileTypeFilter == FileTypeFilter.Videos) {
-                hydrationTask = Task.Run(() => _searchEngine.HydrateVideoMetadataAsync(viewModels, token));
+                hydrationTask = Task.Run(() => _searchEngine.HydrateVideoMetadataAsync(viewModels, selectedWatchedFolders, token));
             }
 
             return (viewModels, hydrationTask);

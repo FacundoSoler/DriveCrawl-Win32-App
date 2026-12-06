@@ -18,7 +18,7 @@ namespace DriveCrawl_Win32_App
 
         private readonly DatabaseService _database;
         private readonly SearchLocationsPrompt _searchLocationsPrompt;
-        private readonly SearchEngine _searchEngine = new();
+        private readonly SearchEngine _searchEngine;
         private readonly SearchCoordinator _searchCoordinator;
         private readonly SearchResultsManager _resultsManager;
         private readonly SearchTimerManager _timerManager;
@@ -52,9 +52,10 @@ namespace DriveCrawl_Win32_App
             public bool IsSelected { get; set; } = true; // All options selected by default
         }
 
-        public MainWindow(DatabaseService database, SearchLocationsPrompt searchLocationsPrompt)
+        public MainWindow(DatabaseService database, SearchEngine searchEngine, SearchLocationsPrompt searchLocationsPrompt)
         {
             _database = database ?? throw new ArgumentNullException(nameof(database));
+            _searchEngine = searchEngine ?? throw new ArgumentNullException(nameof(searchEngine));
             _searchLocationsPrompt = searchLocationsPrompt ?? throw new ArgumentNullException(nameof(searchLocationsPrompt));
 
             ModernWpf.ThemeManager.SetRequestedTheme(this, ModernWpf.ElementTheme.Dark);
