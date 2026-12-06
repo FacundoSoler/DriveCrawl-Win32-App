@@ -33,30 +33,29 @@ Do not add new warnings.
 These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
 - **Principles:** follow SOLID and DRY strictly, along with general Clean Code practice.
-  - Prefer clear, readable code over clever one-liners.
-  - If a method does more than one thing, or is long, extract it.
+  Prefer clear, readable code over clever one-liners, and extract any method that does more than one thing or is long.
 - **Minimal change ("no code is the best code"):** first check whether the problem can be solved without code
   (a setting, a process, an existing feature). If not, write the smallest change that solves it.
   - Don't over-engineer, and don't code for problems we don't have yet. The exception is an architectural
     choice we already know will pay off in the medium to long term.
+- **Scope and the framework first** (D-019):
+  - Build exactly the behaviour the maintainer described. Anything extra (for example a Shift+click range nobody asked for) needs their OK first.
+  - Before writing code that selects, moves, focuses or scrolls, check what the WPF control already does, and hook its event
+    instead of re-implementing it. If you aren't sure of a control's default behaviour, say so. Never present a guess as fact.
+  - No new class, wrapper method or `#region` for a few lines, unless it's the smallest way to make the logic testable.
 - **Design patterns:** use well-known design patterns (Strategy, Factory, Command, Repository, ...) where they
   remove duplication or make a SOLID violation go away. Follow the patterns the code already uses.
 - **Propose, then ask:** propose a design pattern the code doesn't use yet, or an architectural change
   (for example DI, MVVM, interfaces, a new library), only when it solves a real problem in the code you're working on or reviewing.
   - When it does, don't leave it out. Mention it even if it's outside the task.
   - Never implement it on your own. Explain the problem it solves, its cost, and your recommendation. The maintainer decides.
-- **Member order in every file:**
-  1. Fields and properties.
-  2. Constructors.
-  3. Public methods.
-  4. Private logic methods.
-  5. Event handlers (`*_Click`, `*_KeyDown`, ...), always last.
-  - Follow the step-down rule: order methods by where they first appear in their callers.
+- **Member order in every file:** fields and properties, constructors, public methods, private logic methods,
+  then event handlers (`*_Click`, `*_KeyDown`, ...), always last. Order methods by where they first appear in their callers (step-down rule).
 - **Naming:** method names must explain themselves. If a name needs a comment to be understood, rename it.
-  - Use a verb plus the concrete noun it acts on, with any detail that removes doubt about *what* is changed.
-    `MoveResultsGridFocusToRow(row)` and `ExtendRangeToRow(...)`, not `MakeCurrentRow(row)` or `CheckFromClickedBox(file)`.
-  - Use plain, conventional verbs: Get, Set, Add, Remove, Clear, Update, Start, Move, Find. Avoid unusual ones such as `Forget` or `Make`.
-  - Longer names are fine when they add clarity. Apply the same rule to parameters, fields and locals (`clickedRow`, not `file`).
+  - Name a method by **what it achieves**, ideally in terms of known UI or framework behaviour, not by when it runs or how:
+    `ApplyMultipleRowsSelection`, not `UpdateSelectBoxesAfterShiftArrowMove`. Use a verb plus the concrete noun it changes.
+  - Use words with one meaning, in terms the user sees: `previouslyHighlightedRow`, not `rowLeft`; `isExtendingSelection`, not `movedAwayFromStartRow`.
+  - Use plain verbs (Get, Set, Add, Remove, Clear, Update, Start, Move, Find), not `Forget` or `Make`. Longer names are fine; the same rules apply to parameters, fields and locals.
 - **Comments:** explain *why*, never *what*. Do not write one-line narration comments.
   - Some existing comments are in Spanish. Write new comments in English.
 - **Placement:**
@@ -68,11 +67,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
 ## Testing
 
-- Project: `Tests/DriveCrawl.Tests`. Stack:
-  - xUnit v3.
-  - Xunit.StaFact: use `[WpfFact]` for anything that touches WPF controls.
-  - Shouldly for assertions.
-  - NSubstitute for mocks.
+- Project: `Tests/DriveCrawl.Tests`. Stack: xUnit v3, Xunit.StaFact (`[WpfFact]` for anything that touches WPF controls),
+  Shouldly for assertions, NSubstitute for mocks.
 - The app csproj sits at the repo root and excludes `Tests\**` from its globs. Keep that exclusion when you add folders.
 - The test project reaches internals through `InternalsVisibleTo("DriveCrawl.Tests")` (see `AssemblyInfo.cs`).
   Prefer `internal` over reflection to test helpers.
@@ -86,6 +82,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   When you fix one of those bugs, update or invert its test in the same commit.
 - Every bug fix ships with tests in the same commit, covering the bug and its edge cases.
 - Every new public behaviour needs tests. `dotnet test` must stay green before you finish.
+- UI event logic (keys, selection): move only the decision into a small `internal` method that takes plain values
+  (rows, flags), not controls or live keyboard state. Test it with short scenarios that replay what the user does.
 
 ## Architecture: what isn't obvious from the tree
 
@@ -124,6 +122,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - The UI shows Priority 1 as the green, most important colour, so this may be inverted.
     Confirm with the maintainer before you change it.
 - Post-search filters (name, bitrate, resolution) always start again from the unfiltered result list. They never stack.
+- Whenever the checked rows or the result list change, call `MainWindow.UpdateActionButtonsAndSelectionSummary`. It keeps
+  Delete/Move enabled correctly and the status bar's "N items selected (size)" current.
 
 ## Database
 
@@ -145,7 +145,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Location:** the user chooses where the library lives.
   - Default: `%LocalAppData%\DriveCrawl\MediaLibrary.db`, so rebuilds, `bin` wipes and other clones keep the same library.
   - Portable alternative: `<exe dir>\Database\MediaLibrary.db`. A saved location that isn't writable re-opens the dialog.
-  - The choice is saved in `%LocalAppData%\DriveCrawl\settings.json`. The Library panel in Search Locations shows it and changes it. The status bar shows status only.
+  - The choice is saved in `%LocalAppData%\DriveCrawl\settings.json`. The Library panel in Search Locations shows it and changes it; the status bar has no Library button.
   - All path logic lives in `DataLocationService` and `DataLocationPaths`. Never hard-code a DB path elsewhere.
 - The app refuses a database whose `user_version` is newer than its own scripts.
 - A fresh library starts with no search locations, so the Search Locations dialog opens on first launch.

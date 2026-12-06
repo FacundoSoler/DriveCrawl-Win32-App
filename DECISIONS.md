@@ -188,3 +188,25 @@ Once size and Date Modified come from the directory listing (PR #15), NTFS updat
 **Decision:** Before starting each new PR, the agent deletes every local and remote branch already merged into `main`, plus leftover agent worktrees, not only the branches it created itself. `main`, `local/*`, unmerged branches and branches checked out in a worktree are never deleted.
 
 **Why:** The maintainer merges PRs by hand, and merged branches, `worktree-*` branches and detached worktrees kept piling up in the local repo and GitHub Desktop.
+
+## D-019 · Shift selection in the results grid, and how we keep features small
+**Date:** 2026-12-06 · **Status:** Accepted (PR #18)
+**Decision:**
+- Pressing Shift checks the Select box of the highlighted row; that row is the start of the run.
+- While Shift is held, ↑/↓ lets the grid move its highlight as usual. Moving away from the start row checks the row landed on; moving back toward it unchecks the row left, so reversing clears the far edge first.
+- The status bar shows "N items selected (size)", refreshed with the Delete/Move buttons whenever the checked rows or the result list change.
+- Only the decision logic sits in a small testable class (`ShiftArrowRowSelection`, plain values in, no controls). The window just wires `PreviewKeyDown` and `SelectionChanged`.
+
+**How we got there:** PR #18 went through four versions. Each time the maintainer steered it back to the spec.
+1. An Explorer-style anchored range plus Shift+click range selection: about 110 lines and 17 tests. Shift+click was never asked for.
+2. A toggle of the landed row, where the code moved the highlight, scroll and focus itself: about 65 lines. Three reviewers found it still over-engineered: a class wrapping `index ± 1`, a copy of every row per key press, wrapper methods.
+3. Let the grid move the highlight and only toggle the landed row: under 40 lines. Testing in the app showed a bug: reversing direction left the edge row checked, because only the landed row was ever changed.
+4. The start-row rule above, which fixes the reversal.
+Names were corrected twice along the way (`MakeCurrentRow`, `CheckFromClickedBox`, `ForgetRange`), which led to the naming rules in AGENTS.md.
+
+**What the agent didn't know, and claimed anyway:**
+- In `SelectionMode=Single`, the WPF DataGrid treats Shift+↑/↓ like plain ↑/↓: it moves the highlight, scrolls and moves keyboard focus itself. Version 2 intercepted those keys and then re-implemented all of that.
+- When asked, the agent said the highlight "has to" be moved in code. That was only true because its own handler swallowed the key. It stated this as fact without checking.
+- The agent can't run the app, so it can't watch control behaviour. It should have flagged that as unverified rather than designing around an assumption. The maintainer's in-app test later confirmed the native movement works.
+
+**Why it matters for future work:** the rules "build only the spec", "check what the control already does first", "no wrappers for a few lines" and "say what's verified vs assumed" are now in AGENTS.md and CLAUDE.md.
