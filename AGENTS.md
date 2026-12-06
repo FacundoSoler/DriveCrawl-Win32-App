@@ -53,6 +53,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   5. Event handlers (`*_Click`, `*_KeyDown`, ...), always last.
   - Follow the step-down rule: order methods by where they first appear in their callers.
 - **Naming:** method names must explain themselves. If a name needs a comment to be understood, rename it.
+  - Use a verb plus the concrete noun it acts on, with any detail that removes doubt about *what* is changed.
+    `MoveResultsGridFocusToRow(row)` and `ExtendRangeToRow(...)`, not `MakeCurrentRow(row)` or `CheckFromClickedBox(file)`.
+  - Longer names are fine when they add clarity. Apply the same rule to parameters, fields and locals (`clickedRow`, not `file`).
 - **Comments:** explain *why*, never *what*. Do not write one-line narration comments.
   - Some existing comments are in Spanish. Write new comments in English.
 - **Placement:**
