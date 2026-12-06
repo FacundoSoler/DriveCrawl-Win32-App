@@ -78,6 +78,39 @@ public class SearchResultsManagerTests
     }
 
     [WpfFact]
+    public void GetSelectedResultsSummary_NothingSelected_ReturnsEmpty()
+    {
+        var manager = CreateManager();
+        manager.SetSearchResults(new[] { TestData.ViewModel("a.mp4") });
+
+        manager.GetSelectedResultsSummary().ShouldBeEmpty();
+    }
+
+    [WpfFact]
+    public void GetSelectedResultsSummary_OneSelected_UsesSingularItem()
+    {
+        var manager = CreateManager();
+        var selected = TestData.ViewModel("a.mp4", 1_024);
+        selected.IsSelected = true;
+        manager.SetSearchResults(new[] { selected, TestData.ViewModel("b.mp4", 2_048) });
+
+        manager.GetSelectedResultsSummary().ShouldBe("1 item selected (1 KB)");
+    }
+
+    [WpfFact]
+    public void GetSelectedResultsSummary_SeveralSelected_CountsThemAndAddsTheirSizes()
+    {
+        var manager = CreateManager();
+        var first = TestData.ViewModel("a.mp4", 1_024);
+        var second = TestData.ViewModel("b.mp4", 2_048);
+        first.IsSelected = true;
+        second.IsSelected = true;
+        manager.SetSearchResults(new[] { first, second, TestData.ViewModel("c.mp4", 4_096) });
+
+        manager.GetSelectedResultsSummary().ShouldBe("2 items selected (3 KB)");
+    }
+
+    [WpfFact]
     public void ApplyFilter_ShowsOnlyMatchingResults()
     {
         var manager = CreateManager();

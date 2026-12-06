@@ -24,6 +24,7 @@ namespace DriveCrawl_Win32_App
         private readonly SearchTimerManager _timerManager;
         private readonly ThumbnailManager _thumbnailManager;
         private readonly FileActionsManager _fileActionsManager;
+        private object? _shiftSelectionStartRow;
 
         private CancellationTokenSource? _searchCts;
         private bool _isOperationInProgress;
@@ -78,7 +79,7 @@ namespace DriveCrawl_Win32_App
             _timerManager = new SearchTimerManager(StatusLabel);
             _thumbnailManager = new ThumbnailManager(ThumbnailCounter);
             _fileActionsManager = new FileActionsManager(_results, new MessageBoxUserDialogs());
-            _fileActionsManager.OperationCompleted += ShowHideActionButtons;
+            _fileActionsManager.OperationCompleted += UpdateActionButtonsAndSelectionSummary;
         }
 
         #region Main Search Entry Point
@@ -216,6 +217,7 @@ namespace DriveCrawl_Win32_App
         private void PrepareSearchUI(bool showThumbnails)
         {
             _resultsManager.ClearResults();
+            UpdateActionButtonsAndSelectionSummary();
             TxtFilter.Clear();
             TxtFilter.IsEnabled = false;
             SetBusy(true);
@@ -261,6 +263,7 @@ namespace DriveCrawl_Win32_App
         {
             _resultsManager.SetSearchResults(viewModels);
             TxtFilter.IsEnabled = viewModels.Count > 0;
+            UpdateActionButtonsAndSelectionSummary();
         }
 
         #endregion
@@ -323,6 +326,7 @@ namespace DriveCrawl_Win32_App
 
             string videoHeightValue = CmbResolution.Text;
             _resultsManager.ApplyFilter(TxtFilter.Text, TxtBitRate.Text, selectedBitrateOp, videoHeightValue, selectedVideoHeightOp);
+            UpdateActionButtonsAndSelectionSummary();
         }
 
         #endregion
@@ -433,18 +437,20 @@ namespace DriveCrawl_Win32_App
         {
             if (e.Key is not (Key.LeftShift or Key.RightShift) || e.IsRepeat) return;
 
-            ShiftArrowRowSelection.CheckSelectBoxOnCurrentRow(ResultsGrid.SelectedItem);
-            ShowHideActionButtons();
+            _shiftSelectionStartRow = ResultsGrid.SelectedItem;
+            ShiftArrowRowSelection.CheckSelectBoxOnStartRow(_shiftSelectionStartRow);
+            UpdateActionButtonsAndSelectionSummary();
         }
 
-        // In single-row mode the grid itself moves the selection on Shift+Up/Down, so we only toggle the row it moved to.
+        // In single-row mode the grid itself moves the highlight on Shift+Up/Down; we only update the Select boxes.
         private void ResultsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             bool movedWithShiftArrow = Keyboard.Modifiers == ModifierKeys.Shift
                                        && (Keyboard.IsKeyDown(Key.Up) || Keyboard.IsKeyDown(Key.Down));
+            if (!movedWithShiftArrow) return;
 
-            ShiftArrowRowSelection.ToggleSelectBoxOnRowMovedTo(e.AddedItems, movedWithShiftArrow);
-            ShowHideActionButtons();
+            ShiftArrowRowSelection.UpdateSelectBoxesAfterShiftArrowMove(ResultsGrid.Items, _shiftSelectionStartRow, e.RemovedItems, e.AddedItems);
+            UpdateActionButtonsAndSelectionSummary();
         }
 
         #endregion
@@ -453,7 +459,7 @@ namespace DriveCrawl_Win32_App
 
         private void SelectFileCheckBox_Click(object sender, RoutedEventArgs e)
         {
-            ShowHideActionButtons();
+            UpdateActionButtonsAndSelectionSummary();
         }
 
         private void ChkSelectAll_Click(object sender, RoutedEventArgs e)
@@ -467,20 +473,15 @@ namespace DriveCrawl_Win32_App
                     file.IsSelected = isChecked;
                 }
             }
-            ShowHideActionButtons();
+            UpdateActionButtonsAndSelectionSummary();
         }
 
-        private void ShowHideActionButtons()
+        private void UpdateActionButtonsAndSelectionSummary()
         {
-            var checkedItems = _results.Any(f => f.IsSelected);
-            if (checkedItems) {
-                BtnDeleteSelected.IsEnabled = true;
-                BtnMove.IsEnabled = true;
-            }
-            else {
-                BtnDeleteSelected.IsEnabled = false;
-                BtnMove.IsEnabled = false;
-            }
+            bool anyResultSelected = _results.Any(f => f.IsSelected);
+            BtnDeleteSelected.IsEnabled = anyResultSelected;
+            BtnMove.IsEnabled = anyResultSelected;
+            SelectionSummaryLabel.Text = _resultsManager.GetSelectedResultsSummary();
         }
 
         private void BtnDeleteSelected_Click(object sender, RoutedEventArgs e)

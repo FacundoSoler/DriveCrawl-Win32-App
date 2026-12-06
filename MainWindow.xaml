@@ -656,6 +656,7 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusLabel"
                            Grid.Column="0"
@@ -668,13 +669,18 @@
                            VerticalAlignment="Center"
                            Margin="20,0,0,0"
                            Visibility="Collapsed"/>
-                <TextBlock x:Name="TotalSizeLabel"
+                <TextBlock x:Name="SelectionSummaryLabel"
                            Grid.Column="2"
+                           Foreground="#4A9EFF" FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="20,0,0,0"/>
+                <TextBlock x:Name="TotalSizeLabel"
+                           Grid.Column="3"
                            Foreground="#4A5568" FontSize="12"
                            VerticalAlignment="Center"
                            Margin="20,0,0,0"/>
                 <TextBlock x:Name="ResultCount"
-                           Grid.Column="3"
+                           Grid.Column="4"
                            Text="0 results"
                            Foreground="#4A9EFF" FontSize="12"
                            VerticalAlignment="Center"
