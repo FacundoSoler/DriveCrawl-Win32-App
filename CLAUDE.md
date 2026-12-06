@@ -16,6 +16,13 @@ Use this file only for Claude Code–specific workflow.
   warnings or any test fails.
 - Do not launch the app unless asked. On first run it opens a dialog on the user's desktop and writes
   `%LocalAppData%\DriveCrawl\settings.json` into their real profile.
+  - Because of that, UI behaviour usually can't be verified here. In every UI report, say which control behaviour you
+    verified, which you assumed, and what the maintainer must try in the app (D-019).
+- Design workflow (D-019):
+  - Before coding, restate the maintainer's spec in one or two lines and build only that. Ask before adding behaviour.
+  - Before the PR, re-read the diff once for lines the spec doesn't need: wrapper classes, copied lists, regions, extra UI.
+  - When the maintainer doubts a design, run independent read-only reviewers with distinct focuses
+    (framework behaviour, minimal code, user scenarios). Report each one, then a combined summary with a recommendation.
 - Never modify the user's real library (`MediaLibrary.db` in either location) or `settings.json`.
   To inspect the library, copy it to a temp directory first. Never stage or commit any `.db` file.
 - Git: work in a worktree, branch off the latest `main`, push, then open the PR with `gh pr create`.
@@ -37,6 +44,10 @@ Use this file only for Claude Code–specific workflow.
      the *main* worktree first, then the branch, or the switch lands in your worktree instead.
   - A worktree-isolated session can't run git against the main checkout, and neither can `!` commands the maintainer
     types into it. Never hand them `git -C "<main repo>"` commands from inside a worktree.
+  - To update a branch the maintainer has checked out, run `git switch --detach origin/<branch>` in your worktree,
+    commit, then `git push origin HEAD:<branch>`. Tell them to Fetch and Pull in GitHub Desktop.
+  - Keep git commands simple and separate in a worktree session. Long chains mixing git with other commands are refused
+    by the worktree safety check.
 - Local-only branches (`local/<name>`, see AGENTS.md):
   - Never call `ExitWorktree` with `remove` on a local-only branch. It deletes the branch, which exists nowhere else.
   - If `.git/hooks/pre-push` is missing, tell the maintainer before committing. A worktree session can't write `.git/hooks`.
