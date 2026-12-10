@@ -329,6 +329,14 @@ namespace DriveCrawl_Win32_App
             UpdateActionButtonsAndSelectionSummary();
         }
 
+        private void ClearFilters()
+        {
+            TxtFilter.Clear();
+            TxtBitRate.Clear();
+            CmbResolution.SelectedIndex = 0;
+            ApplyFilter();
+        }
+
         #endregion
 
         #region File Operations
@@ -415,6 +423,11 @@ namespace DriveCrawl_Win32_App
         private void BtnFilter_Click(object sender, RoutedEventArgs e)
         {
             ApplyFilter();
+        }
+
+        private void BtnClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            ClearFilters();
         }
 
         #endregion

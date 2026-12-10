@@ -453,6 +453,17 @@
                 Cursor="Hand"
                 Margin="20, 0, 0, 0"
                 Click="BtnFilter_Click"/>
+
+                <Button x:Name="BtnClearFilters"
+                Width="100" Height="32"
+                Content="Clear Filters"
+                FontSize="13" FontWeight="SemiBold"
+                Foreground="White"
+                Background="#EF4444"
+                BorderThickness="0"
+                Cursor="Hand"
+                Margin="8,0,0,0"
+                Click="BtnClearFilters_Click"/>
             </StackPanel>
         </Border>
 
