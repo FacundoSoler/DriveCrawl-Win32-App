@@ -69,7 +69,7 @@ namespace DriveCrawl_Win32_App
             Loaded += MainWindow_Loaded;
 
             SelectFileTypeByTag(FileType.Videos.ToString());
-            ShowHideFilters();
+            ShowControlsForSelectedFileType();
 
             ColSize.Binding = new Binding("FileSize") { Converter = new FileSizeConverter() };
 
@@ -142,8 +142,8 @@ namespace DriveCrawl_Win32_App
             string query = TxtSearch.Text.Trim();
             bool isExactPhrase = ChkExactPhrase.IsChecked == true;
             bool dupsOnly = ChkDuplicates.IsChecked == true;
-            bool showThumbs = ChkThumbnails.IsChecked == true;
             FileTypeFilter fileTypeFilter = GetSelectedFileTypeFilter();
+            bool showThumbs = SupportsThumbnails(fileTypeFilter) && ChkThumbnails.IsChecked == true;
 
             CancelPreviousSearch();
             _isOperationInProgress = true;
@@ -296,6 +296,9 @@ namespace DriveCrawl_Win32_App
             };
         }
 
+        internal static bool SupportsThumbnails(FileTypeFilter fileTypeFilter) =>
+            fileTypeFilter is FileTypeFilter.Videos or FileTypeFilter.Photos;
+
         #endregion
 
         #region Filtering
@@ -345,7 +348,7 @@ namespace DriveCrawl_Win32_App
 
         private void CmbFileType_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            ShowHideFilters();
+            ShowControlsForSelectedFileType();
         }
 
         private void SelectFileTypeByTag(string targetTag)
@@ -355,7 +358,7 @@ namespace DriveCrawl_Win32_App
                 .FirstOrDefault(item => string.Equals(item.Tag?.ToString(), targetTag, StringComparison.OrdinalIgnoreCase));
         }
 
-        private void ShowHideFilters()
+        private void ShowControlsForSelectedFileType()
         {
             if (!IsInitialized || PanelVideoFilters == null) return;
 
@@ -363,6 +366,7 @@ namespace DriveCrawl_Win32_App
             bool isVideo = string.Equals(selectedTag, "Videos", StringComparison.OrdinalIgnoreCase);
 
             PanelVideoFilters.Visibility = isVideo ? Visibility.Visible : Visibility.Collapsed;
+            ChkThumbnails.Visibility = SupportsThumbnails(GetSelectedFileTypeFilter()) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void BtnSearch_Click(object sender, RoutedEventArgs e)
