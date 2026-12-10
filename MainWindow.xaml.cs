@@ -329,7 +329,7 @@ namespace DriveCrawl_Win32_App
             UpdateActionButtonsAndSelectionSummary();
         }
 
-        private void ClearFilters()
+        internal void ClearFilters()
         {
             TxtFilter.Clear();
             TxtBitRate.Clear();
