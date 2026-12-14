@@ -166,7 +166,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Missing change notification:** `FileViewModel.VideoResolution` is computed but never raised when
   `VideoWidth` or `VideoHeight` change. `Duration` and `BitrateKbps` don't notify either.
 - **Inconsistent filters:** the resolution filter compares inclusively (`>=`, `<=`), while the bitrate filter is strict (`>`, `<`).
-- **Opening files:** VLC is preferred when it is installed (found through the registry). Otherwise the shell default handler is used.
+- **Opening files:** videos (the Videos filter's extensions) open in VLC when it is installed (found through the registry).
+  Every other file, and videos without VLC, opens in the shell default handler.
 
 ## Keeping these instructions current
 
