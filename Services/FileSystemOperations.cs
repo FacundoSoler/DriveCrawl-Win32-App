@@ -2,6 +2,7 @@ using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 
 namespace DriveCrawl_Win32_App.Services
@@ -21,7 +22,12 @@ namespace DriveCrawl_Win32_App.Services
         [DllImport("user32.dll")]
         private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+        [DllImport("kernel32.dll", EntryPoint = "GetShortPathNameW", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern uint GetShortPathName(string longPath, StringBuilder shortPath, uint bufferLength);
+
         private const int SW_RESTORE = 9;
+        private const int MaxPathLength = 260;
+        private const string ExtendedLengthPrefix = @"\\?\";
 
         private const string VlcAppPathKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\vlc.exe";
         private const string VlcArgumentsFormat = "--no-one-instance \"{0}\"";
@@ -102,9 +108,30 @@ namespace DriveCrawl_Win32_App.Services
             Process.Start(new ProcessStartInfo
             {
                 FileName = vlcPath,
-                Arguments = string.Format(VlcArgumentsFormat, filePath),
+                Arguments = string.Format(VlcArgumentsFormat, GetVlcCompatiblePath(filePath)),
                 UseShellExecute = false
             });
+        }
+
+        // VLC is not long-path aware, so even with LongPathsEnabled it fails to open a path of MAX_PATH or more.
+        // The 8.3 short path names the same file in fewer characters. Volumes without 8.3 names keep the long path.
+        internal static string GetVlcCompatiblePath(string filePath)
+        {
+            if (filePath.Length < MaxPathLength)
+            {
+                return filePath;
+            }
+
+            string extendedLengthPath = ExtendedLengthPrefix + filePath;
+            var shortPathBuffer = new StringBuilder(extendedLengthPath.Length + 1);
+            uint shortPathLength = GetShortPathName(extendedLengthPath, shortPathBuffer, (uint)shortPathBuffer.Capacity);
+
+            if (shortPathLength == 0 || shortPathLength >= shortPathBuffer.Capacity)
+            {
+                return filePath;
+            }
+
+            return shortPathBuffer.ToString().Substring(ExtendedLengthPrefix.Length);
         }
 
         private static void LaunchFallbackDefaultProgram(string filePath)
