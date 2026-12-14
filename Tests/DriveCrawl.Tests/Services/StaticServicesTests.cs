@@ -18,6 +18,24 @@ public class StaticServicesTests
             .ParamName.ShouldBe("fullPath");
     }
 
+    [Theory]
+    [InlineData(@"J:\Videos\clip.mp4")]
+    [InlineData(@"J:\Videos\CLIP.MKV")]
+    public void IsVideoFile_VideoExtension_ReturnsTrue(string fullPath)
+    {
+        FileSystemOperations.IsVideoFile(fullPath).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(@"J:\Docs\statement.pdf")]
+    [InlineData(@"J:\Photos\holiday.jpg")]
+    [InlineData(@"J:\Music\song.mp3")]
+    [InlineData(@"J:\Docs\README")]
+    public void IsVideoFile_NonVideoPath_ReturnsFalse(string fullPath)
+    {
+        FileSystemOperations.IsVideoFile(fullPath).ShouldBeFalse();
+    }
+
     [Fact]
     public void GetThumbnail_NonexistentPath_ReturnsNull()
     {

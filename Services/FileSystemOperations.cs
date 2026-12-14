@@ -1,3 +1,4 @@
+using DriveCrawl_Win32_App.Models;
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
@@ -41,7 +42,7 @@ namespace DriveCrawl_Win32_App.Services
 
             try
             {
-                if (TryFindVlcPath(out string vlcPath))
+                if (IsVideoFile(fullPath) && TryFindVlcPath(out string vlcPath))
                 {
                     LaunchVlcNewInstance(vlcPath, fullPath);
                 }
@@ -54,6 +55,11 @@ namespace DriveCrawl_Win32_App.Services
             {
                 MessageBox.Show($"Error opening file: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        internal static bool IsVideoFile(string fullPath)
+        {
+            return SearchEngine.MatchesFileTypeFilter(Path.GetExtension(fullPath), FileTypeFilter.Videos);
         }
 
         private static bool TryFindVlcPath(out string vlcPath)
